@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#F2C230">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planning">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Planning Bohème</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -415,6 +422,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   <div class="acts"><button class="del owner-only" id="popDel">retirer</button><span class="btnrow"><button class="ghost owner-only" id="popEdit">modifier</button><button class="go" id="popOk">Fermer</button></span></div>
 </div>
 
+<script src="config.js"></script>
 <script>
 (function(){
   const MONTHS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -470,7 +478,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   const kindOf=it=>it.type==="garde"?"Garde · "+GV[it.who==="maman"?"maman":"papa"].l.toLowerCase():typeOf(it).label;
 
   /* Réglage : URL de l'application Web Apps Script (voir MODE-OPERATOIRE.md, étape 2) */
-  const API_URL="https://script.google.com/macros/s/AKfycbyQrdkSEtGgWaD2Aa0WQgbM54W8nZcCafNCAm46OoU4D_HKQTmCy2bpKJfctn_M-uUg4w/exec";
+  const API_URL=window.PLANNING_API_URL||"COLLE_ICI_L_URL_APPS_SCRIPT";
 
   /* État */
   const now=new Date();
@@ -510,15 +518,17 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)load(true)});
   }
   function askCode(msg){try{localStorage.removeItem(KEY)}catch(e){}code="";$("gateMsg").textContent=msg;$("gate").hidden=false;$("gateCode").focus()}
+  /* Accepte le code seul, ou un lien entier collé (…?k=CODE) */
+  function pickCode(str){const m=String(str||"").match(/[?#&]k=([^&#\s]+)/i);if(!m)return"";try{return decodeURIComponent(m[1]).trim()}catch(e){return m[1].trim()}}
   function init(){
-    if(API_URL.indexOf("http")!==0){$("gateMsg").textContent="Configuration à terminer : colle l'URL de l'application Web Apps Script dans index.html, à la ligne API_URL.";$("gateCode").hidden=true;$("gateGo").hidden=true;$("gate").hidden=false;return}
-    const k=new URLSearchParams(location.search).get("k");
-    if(k){code=k.trim();try{localStorage.setItem(KEY,code)}catch(e){}history.replaceState(null,"",location.pathname+location.hash)}
+    if(API_URL.indexOf("http")!==0){$("gateMsg").textContent="Configuration à terminer : l'URL de l'application Web Apps Script manque dans le fichier config.js.";$("gateCode").hidden=true;$("gateGo").hidden=true;$("gate").hidden=false;return}
+    const k=pickCode(location.search)||pickCode(location.hash);
+    if(k){code=k;try{localStorage.setItem(KEY,code)}catch(e){}history.replaceState(null,"",location.pathname+(/k=/i.test(location.hash)?"":location.hash))}
     else{try{code=localStorage.getItem(KEY)||""}catch(e){}}
     if(!code){askCode("Entre ton code d'accès personnel.");return}
     $("status").textContent="Chargement…";load();
   }
-  $("gateForm").addEventListener("submit",e=>{e.preventDefault();const v=$("gateCode").value.trim();if(!v)return;code=v;try{localStorage.setItem(KEY,code)}catch(err){}$("gateMsg").textContent="Vérification…";load()});
+  $("gateForm").addEventListener("submit",e=>{e.preventDefault();let v=$("gateCode").value.trim();v=pickCode(v)||v.replace(/\s+/g,"");if(!v)return;code=v;try{localStorage.setItem(KEY,code)}catch(err){}$("gateMsg").textContent="Vérification…";load()});
   function applyRole(){
     document.body.classList.toggle("ro",!canWrite);
     $("roBanner").hidden=seePriv||!role;$("roIcon").innerHTML=T.bebe.icon;
