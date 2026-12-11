@@ -470,7 +470,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   const kindOf=it=>it.type==="garde"?"Garde · "+GV[it.who==="maman"?"maman":"papa"].l.toLowerCase():typeOf(it).label;
 
   /* Réglage : URL de l'application Web Apps Script (voir MODE-OPERATOIRE.md, étape 2) */
-  const API_URL="https://script.google.com/macros/s/AKfycbyQrdkSEtGgWaD2Aa0WQgbM54W8nZcCafNCAm46OoU4D_HKQTmCy2bpKJfctn_M-uUg4w/exec";
+  const API_URL="COLLE_ICI_L_URL_APPS_SCRIPT";
 
   /* État */
   const now=new Date();
@@ -590,7 +590,8 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
     const s0=Math.max(0,diffDays(fromK,first)*1440);
     if(s0<N)arr.fill(2,s0);
     const paint=(a,b,code,occ)=>{occ._a=a;occ._b=b;a=Math.max(0,a);b=Math.min(N,b);if(b<=a)return;occs.push(occ);arr.fill(code,a,b);own.fill(occs.length-1,a,b)};
-    all.filter(it=>!it.jour).sort(byCreated).forEach(it=>{
+    /* les périodes longues d'abord, les courtes par-dessus : un vendredi papa l'emporte sur une longue période maman */
+    all.filter(it=>!it.jour).sort((x,y)=>gLen(y)-gLen(x)||byCreated(x,y)).forEach(it=>{
       const len=gLen(it);
       occurrences(it,addDays(fromK,-len),toK).forEach(st=>{
         const e=addDays(st,len), occ=Object.assign({},it,{date:st,oEnd:e,occ:(it.repeat||"none")!=="none",baseDate:it.date});
