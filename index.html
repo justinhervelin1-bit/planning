@@ -94,6 +94,10 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
 .chip.xg{font-weight:700;font-size:11px;display:flex;align-items:center;gap:4px;border:1px solid var(--gc);background:var(--card);color:var(--gi);padding:1px 6px 1px 3px}
 .chip.xg .ic{width:14px;height:14px;flex:none}
 .more{font-size:11px;color:var(--ink-soft);font-weight:700}
+.ovr{margin-left:auto;font-family:var(--f-body);font-size:12px;color:var(--ink-soft)}
+.gday{display:flex;flex-direction:column;gap:6px}
+.gday .sub{margin:0}
+.gday .seg{align-self:flex-start}
 .icons{display:none;flex-wrap:wrap;gap:2px;margin-top:auto}
 .pic{position:relative;width:18px;height:18px;border-radius:50%;border:0;padding:0;background:transparent;flex:none}
 .pic svg{width:100%;height:100%}
@@ -313,6 +317,14 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   <!-- Mode jour -->
   <div id="modeDay" class="sect" style="display:flex;flex-direction:column;gap:12px">
     <div class="gstate" id="gState" hidden></div>
+    <div class="gday owner-only">
+      <span class="sub">Garde ce jour</span>
+      <div class="seg" id="gDaySeg" role="group" aria-label="Garde ce jour">
+        <button type="button" data-g="auto" aria-pressed="true">Planning habituel</button>
+        <button type="button" data-g="papa" aria-pressed="false">Chez papa</button>
+        <button type="button" data-g="maman" aria-pressed="false">Chez maman</button>
+      </div>
+    </div>
     <ul class="items" id="items"></ul>
     <button class="addday owner-only" id="addDay" type="button"><span class="plus" style="width:24px;height:24px;border-radius:50%;background:var(--sun);display:grid;place-items:center;color:#3A2B17">+</span>Ajouter un événement ce jour</button>
   </div>
@@ -399,6 +411,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   <p id="popPlace"></p>
   <p id="popNote"></p>
   <p id="popAlert" class="sync"></p>
+  <div class="btnrow owner-only" id="popOnce" hidden><button class="ghost" id="popSkip" type="button">annuler cette fois</button><button class="ghost" id="popEditOnce" type="button">modifier cette fois</button></div>
   <div class="acts"><button class="del owner-only" id="popDel">retirer</button><span class="btnrow"><button class="ghost owner-only" id="popEdit">modifier</button><button class="go" id="popOk">Fermer</button></span></div>
 </div>
 
@@ -457,7 +470,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   const kindOf=it=>it.type==="garde"?"Garde · "+GV[it.who==="maman"?"maman":"papa"].l.toLowerCase():typeOf(it).label;
 
   /* Réglage : URL de l'application Web Apps Script (voir MODE-OPERATOIRE.md, étape 2) */
-  const API_URL="https://script.google.com/macros/s/AKfycbyQrdkSEtGgWaD2Aa0WQgbM54W8nZcCafNCAm46OoU4D_HKQTmCy2bpKJfctn_M-uUg4w/exec"
+  const API_URL="COLLE_ICI_L_URL_APPS_SCRIPT";
 
   /* État */
   const now=new Date();
@@ -469,7 +482,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   let recapPeriod="avenir", recapTypes=null, recapSearch="";
   const KEY="planning-boheme-code";
   const colFor=d=>(d.type==="garde"||(d.type==="rdv"&&d.cat==="bebe"))?"fille":"items";
-  const clean=d=>{const o=Object.assign({},d);["_col","id","occ","baseDate","oEnd","cal"].forEach(k=>delete o[k]);return o};
+  const clean=d=>{const o=Object.assign({},d);["_col","id","occ","baseDate","oEnd","cal","_a","_b"].forEach(k=>delete o[k]);return o};
   function merge(){items=raw.map(x=>{const o=norm(x,"");o._col=colFor(o);return o})}
 
   /* Accès et stockage (Apps Script + Google Sheet) */
@@ -537,7 +550,8 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   async function removeItem(it){await deleteDoc(it.id)}
 
   /* Récurrence */
-  function occurrences(it,fromK,toK){
+  function occurrences(it,fromK,toK){const o=occAll(it,fromK,toK);return it.skip&&it.skip.length?o.filter(k=>!it.skip.includes(k)):o}
+  function occAll(it,fromK,toK){
     const rep=it.repeat||"none";
     if(rep==="none")return it.date>=fromK&&it.date<=toK?[it.date]:[];
     const end=it.until&&it.until<toK?it.until:toK, out=[];
@@ -563,30 +577,51 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
     const out=[];items.forEach(it=>{if(!it.date||it.type==="garde")return;occurrences(it,fromK,toK).forEach(k=>out.push(k===it.date&&(it.repeat||"none")==="none"?it:Object.assign({},it,{date:k,baseDate:it.date,occ:true})))});
     return out.sort(cmp);
   }
-  /* Périodes de garde : pour chaque jour, qui l'a le matin / le soir, et les échanges */
+  /* Garde : on « peint » la ligne du temps minute par minute.
+     Ordre : défaut maman (dès la première garde saisie) < périodes et séries < modifications d'un seul jour. */
+  const tmin=(hm,def)=>{if(!hm)return def;const p=hm.split(":").map(Number);return p[0]*60+p[1]};
+  const byCreated=(a,b)=>(a.createdAt||0)-(b.createdAt||0);
+  const WHO3=[null,"papa","maman"];
   function gardeMap(fromK,toK){
-    const map={};const at=k=>map[k]||(map[k]={am:null,pm:null,starts:[],ends:[]});
-    items.filter(it=>it.type==="garde"&&it.date).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).forEach(it=>{
+    const all=items.filter(it=>it.type==="garde"&&it.date), map={};
+    if(!all.length)return map;
+    const first=all.reduce((a,it)=>it.date<a?it.date:a,all[0].date);
+    const n=diffDays(fromK,toK)+1, N=n*1440, arr=new Uint8Array(N), own=new Uint16Array(N), occs=[null];
+    const s0=Math.max(0,diffDays(fromK,first)*1440);
+    if(s0<N)arr.fill(2,s0);
+    const paint=(a,b,code,occ)=>{occ._a=a;occ._b=b;a=Math.max(0,a);b=Math.min(N,b);if(b<=a)return;occs.push(occ);arr.fill(code,a,b);own.fill(occs.length-1,a,b)};
+    all.filter(it=>!it.jour).sort(byCreated).forEach(it=>{
       const len=gLen(it);
-      occurrences(it,addDays(fromK,-len),toK).forEach(s=>{
-        const e=addDays(s,len), occ=Object.assign({},it,{date:s,oEnd:e,occ:(it.repeat||"none")!=="none",baseDate:it.date});
-        for(let i=0;i<=len;i++){const k=addDays(s,i);if(k<fromK||k>toK)continue;const m=at(k);
-          if(i>0)m.am=it.who;if(i<len)m.pm=it.who;if(len===0){m.am=m.am||null;m.pm=it.who}
-          if(i===0)m.starts.push(occ);if(i===len)m.ends.push(occ)}
+      occurrences(it,addDays(fromK,-len),toK).forEach(st=>{
+        const e=addDays(st,len), occ=Object.assign({},it,{date:st,oEnd:e,occ:(it.repeat||"none")!=="none",baseDate:it.date});
+        paint(diffDays(fromK,st)*1440+tmin(it.t1,len?720:0),diffDays(fromK,e)*1440+tmin(it.r1,len?720:1440),it.who==="maman"?2:1,occ);
       });
     });
+    all.filter(it=>it.jour).sort(byCreated).forEach(it=>{
+      if(it.date<fromK||it.date>toK)return;
+      const a=diffDays(fromK,it.date)*1440;paint(a,a+1440,it.who==="maman"?2:1,Object.assign({},it,{oEnd:it.date}));
+      (map[it.date]=map[it.date]||{}).over=it;
+    });
+    for(let d=0;d<n;d++){
+      const k=addDays(fromK,d), base=d*1440, m=map[k]||(map[k]={});m.trans=[];
+      for(let i=(d===0?1:0);i<1440;i++){
+        const p=base+i;
+        if(arr[p]===arr[p-1]||!arr[p]||!arr[p-1])continue;
+        const oNew=occs[own[p]], oOld=occs[own[p-1]];let time="", occ=oNew||oOld;
+        if(oNew&&oNew._a===p){occ=oNew;time=oNew.jour?"":span(oNew.t1,oNew.t2)}
+        else if(oOld&&oOld._b===p){occ=oOld;time=oOld.jour?"":span(oOld.r1,oOld.r2)}
+        m.trans.push({who:WHO3[arr[p]],time,occ,min:i});
+      }
+      const tr=m.trans;
+      if(tr.length===1&&tr[0].min>0){m.am=WHO3[arr[base+tr[0].min-1]];m.pm=WHO3[arr[base+tr[0].min]]}
+      else m.am=m.pm=WHO3[arr[base+780]];
+    }
     return map;
   }
-  /* Échanges d'un jour, sans doublon quand une période finit et une autre commence */
-  function transitions(g){
-    const out=[],seen=new Set();
-    g.ends.map(o=>[o,gardeWords(o,"end"),"end"]).concat(g.starts.map(o=>[o,gardeWords(o,"start"),"start"])).forEach(x=>{const k=x[1].who+x[1].time;if(seen.has(k))return;seen.add(k);out.push(x)});
-    return out;
-  }
-  function gardeWords(occ,which){
-    const who=occ.who==="maman"?"maman":"papa", other=who==="papa"?"maman":"papa";
-    return which==="start"?{who,text:"Chez "+who,time:span(occ.t1,occ.t2)}:{who:other,text:"Chez "+other,time:span(occ.r1,occ.r2)};
-  }
+  const overOf=k=>items.find(x=>x.type==="garde"&&x.jour&&x.date===k);
+  let pendingSkip=null;
+  function skipOnce(o){const b=items.find(x=>x.id===o.id);if(!b)return;return patchItem(b.id,b._col,{skip:(b.skip||[]).filter(d=>d!==o.date).concat([o.date])})}
+  function editOnce(o){openDate=o.date;openForm("garde",null,{who:o.who,date:o.date,endDate:o.oEnd||o.date,t1:o.t1,t2:o.t2,r1:o.r1,r2:o.r2,note:o.note});pendingSkip={id:o.id,date:o.date}}
 
   /* Alertes : le serveur Apps Script crée l'événement dans Google Agenda */
   async function syncAlert(){}
@@ -622,7 +657,8 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
       cell.setAttribute("aria-label",fmtLong(k)+gl+(list.length?", "+list.length+" événement"+(list.length>1?"s":""):""));
       cell.appendChild(el("span","n",d.getDate()));
       const ic=el("span","icons");
-      if(g)transitions(g).forEach(([o,w])=>{cell.appendChild(xgChip(w,o));ic.appendChild(picOf(GARDE_ICON[w.who],o))});
+      if(g&&g.over)cell.firstChild.appendChild(el("span","ovr","✎"));
+      if(g&&g.trans)g.trans.forEach(t=>{cell.appendChild(xgChip(t));ic.appendChild(picOf(GARDE_ICON[t.who],null))});
       const evs=list.filter(x=>x.type!=="note"), notes=list.filter(x=>x.type==="note");
       evs.slice(0,3).forEach(it=>{
         const c=el("button","chip ev"+(it.cat==="bebe"?" bebe":""));c.type="button";c.style.setProperty("--cc",colorOf(it));
@@ -645,10 +681,10 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
     if(openDate&&mode==="day")renderDay();
     if(popItem){const base=items.find(x=>x.id===popItem.id);if(!base)closePop();else{popItem=Object.assign({},base,{date:popItem.date,occ:popItem.occ,oEnd:popItem.oEnd});fillPop(popItem)}}
   }
-  function xgChip(w,o){
-    const c=el("button","chip xg");c.type="button";c.style.setProperty("--gc",GV[w.who].c);c.style.setProperty("--gi",GV[w.who].i);
-    const i=el("span","ic");i.innerHTML=GARDE_ICON[w.who];c.append(i,document.createTextNode(w.text+(w.time?" · "+w.time:"")));
-    c.addEventListener("click",e=>{e.stopPropagation();openPop(o,c)});return c;
+  function xgChip(t){
+    const c=el("button","chip xg");c.type="button";c.style.setProperty("--gc",GV[t.who].c);c.style.setProperty("--gi",GV[t.who].i);
+    const i=el("span","ic");i.innerHTML=GARDE_ICON[t.who];c.append(i,document.createTextNode("Chez "+t.who+(t.time?" · "+t.time:"")));
+    c.addEventListener("click",e=>{e.stopPropagation();if(t.occ)openPop(t.occ,c)});return c;
   }
   function picOf(html,it){const p=el("span","pic");p.innerHTML=html;if(owner&&it&&it.alert&&it.alert.on&&it.type==="rdv"){const b=el("span","bell");b.innerHTML=BELL;p.appendChild(b)}return p}
   function renderLegend(){
@@ -672,7 +708,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
     let from,to;
     if(recapPeriod==="avenir"){from=todayK;to=addDays(todayK,90)}else if(recapPeriod==="passes"){from=addDays(todayK,-180);to=addDays(todayK,-1)}else{from=prefix+"-01";to=mEnd}
     let list=expand(from,to).filter(it=>(seePriv||it._col==="fille")&&recapTypes.has(tkey(it)));
-    if(recapTypes.has("garde")){const gm=gardeMap(from,to);Object.values(gm).forEach(m=>m.starts.forEach(o=>{if(o.date>=from&&o.date<=to)list.push(o)}))}
+    if(recapTypes.has("garde")){const gm=gardeMap(addDays(from,-1),to);Object.keys(gm).forEach(k=>{if(k<from)return;(gm[k].trans||[]).forEach(t=>list.push({type:"garde",_tr:true,id:"tr"+k+t.min,date:k,who:t.who,time:(t.time||"").split("–")[0],tlabel:t.time,jour:!!(t.occ&&t.occ.jour),text:"Chez "+t.who}))})}
     const q=recapSearch.trim().toLowerCase();
     if(q)list=list.filter(i=>[i.text,i.place,i.note,i.type==="garde"?kindOf(i):""].some(s=>s&&s.toLowerCase().includes(q)));
     list.sort(cmp);if(recapPeriod==="passes")list.reverse();
@@ -686,15 +722,15 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
       const r=el("div","rrow "+it.type+(it.cat==="bebe"?" bebe":"")+(it.done?" done":""));r.style.setProperty("--cc",colorOf(it));
       r.appendChild(iconSpan(it));
       let tm="",title=it.text,sub=[kindOf(it)];
-      if(it.type==="garde"){tm=span(it.t1,it.t2);title=GV[it.who==="maman"?"maman":"papa"].l+" jusqu'au "+fmtLong(it.oEnd||it.endDate||it.date);sub=["Garde",it.r1?"retour "+span(it.r1,it.r2):""]}
+      if(it.type==="garde"){tm=it.tlabel||"";title=it.who==="papa"?"Passage chez papa":"Retour chez maman";sub=["Garde",it.jour?"ce jour seulement":""]}
       else tm=it.time?span(it.time,it.end):it.type==="rdv"?"journée":"";
       r.appendChild(el("span","tm",tm));
       const tx=el("div","tx");tx.appendChild(el("b",null,title));
       tx.appendChild(el("small",null,sub.concat([REP[it.repeat||"none"]?"↻ "+REP[it.repeat]:"",it.place,it.note]).filter(Boolean).join(" · ")));
       const al=alertLine(it);if(al)tx.appendChild(el("small","sync "+al.cls,al.text));
       r.appendChild(tx);
-      const acts=el("div","acts");const o=el("button","ghost",canWrite?"modifier":"voir");o.type="button";
-      o.addEventListener("click",()=>{if(canWrite&&it.type!=="note"){openForm(tkey(it),it)}else openDay(it.date)});acts.appendChild(o);
+      const acts=el("div","acts");const o=el("button","ghost",canWrite&&!it._tr?"modifier":"voir");o.type="button";
+      o.addEventListener("click",()=>{if(canWrite&&it.type!=="note"&&!it._tr){openForm(tkey(it),it)}else openDay(it.date)});acts.appendChild(o);
       r.appendChild(acts);box.appendChild(r);
     });
   }
@@ -719,20 +755,22 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   function openDay(k){openDate=k;openDrawer();showMode("day");renderDay();$("close").focus()}
   function renderDay(){
     const d=parse(openDate);setHead(WEEK[d.getDay()],d.getDate()+" "+MONTHS[d.getMonth()]);
-    const g=gardeMap(openDate,openDate)[openDate], gs=$("gState");
+    const g=gardeMap(addDays(openDate,-1),openDate)[openDate], gs=$("gState");
     const who=g&&(g.pm||g.am);gs.hidden=!who;gs.textContent="";
     if(who){gs.style.setProperty("--gc",GV[who].c);gs.style.setProperty("--gbg",GV[who].bg);gs.style.setProperty("--gi",GV[who].i);
-      const i=el("span","ic");i.innerHTML=GARDE_ICON[who];gs.append(i,document.createTextNode(g.am&&g.pm&&g.am!==g.pm?"Échange : "+GV[g.am].l.toLowerCase()+" puis "+GV[g.pm].l.toLowerCase():GV[who].l))}
+      const i=el("span","ic");i.innerHTML=GARDE_ICON[who];gs.append(i,document.createTextNode((g.am&&g.pm&&g.am!==g.pm?"Échange : "+GV[g.am].l.toLowerCase()+" puis "+GV[g.pm].l.toLowerCase():GV[who].l)+(g.over?" · ce jour seulement":"")))}
+    const ov=g&&g.over?g.over.who:"auto";
+    [...$("gDaySeg").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.g===ov)));
     const ul=$("items");ul.textContent="";
     const list=expand(openDate,openDate).filter(it=>seePriv||it._col==="fille");
-    const gEv=g?transitions(g):[];
+    const gEv=g&&g.trans?g.trans:[];
     if(!list.length&&!gEv.length)ul.appendChild(el("li","empty",seePriv?"Journée libre comme l'air.":"Rien de prévu ce jour-là."));
-    gEv.forEach(([o,w,which])=>{
-      const li=el("li","it garde");li.style.setProperty("--gc",GV[w.who].c);li.style.setProperty("--gbg",GV[w.who].bg);li.style.setProperty("--gi",GV[w.who].i);
-      const ic=el("span","ico");ic.innerHTML=GARDE_ICON[w.who];li.appendChild(ic);
-      const b=el("div","body");b.appendChild(el("b",null,w.text+(w.time?" · entre "+w.time.replace("–"," et "):"")));
-      b.appendChild(el("small",null,[which==="start"?"Début de la période "+GV[o.who==="maman"?"maman":"papa"].l.toLowerCase()+" jusqu'au "+fmtShort(o.oEnd):"Fin de la période "+GV[o.who==="maman"?"maman":"papa"].l.toLowerCase(),REP[o.repeat||"none"]?"↻ "+REP[o.repeat]:"",o.note].filter(Boolean).join(" · ")));
-      li.appendChild(b);if(canWrite)li.appendChild(actions(o));ul.appendChild(li)});
+    gEv.forEach(t=>{
+      const o=t.occ, li=el("li","it garde");li.style.setProperty("--gc",GV[t.who].c);li.style.setProperty("--gbg",GV[t.who].bg);li.style.setProperty("--gi",GV[t.who].i);
+      const ic=el("span","ico");ic.innerHTML=GARDE_ICON[t.who];li.appendChild(ic);
+      const b=el("div","body");b.appendChild(el("b",null,"Chez "+t.who+(t.time?(t.time.includes("–")?" · entre "+t.time.replace("–"," et "):" · à "+t.time):"")));
+      if(o)b.appendChild(el("small",null,o.jour?"Modification de ce jour seulement":["Période "+GV[o.who==="maman"?"maman":"papa"].l.toLowerCase()+(o.oEnd&&o.oEnd!==o.date?" du "+fmtShort(o.date)+" au "+fmtShort(o.oEnd):" du "+fmtShort(o.date)),REP[o.repeat||"none"]?"↻ "+REP[o.repeat]:"",o.note].filter(Boolean).join(" · ")));
+      li.appendChild(b);if(canWrite&&o&&!o.jour)li.appendChild(actions(o));ul.appendChild(li)});
     list.forEach(it=>{
       const li=el("li","it "+it.type+(it.cat==="bebe"?" bebe":"")+(it.done?" done":""));li.style.setProperty("--cc",colorOf(it));
       const b=el("div","body");
@@ -746,7 +784,12 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   }
   function actions(it){
     const acts=el("div","acts");
-    if(it.type!=="note"){const e=el("button","del","modifier");e.type="button";e.addEventListener("click",()=>openForm(tkey(it),it));acts.appendChild(e)}
+    const serie=it.type==="garde"&&it.occ;
+    if(serie){
+      const e1=el("button","del","modifier cette fois");e1.type="button";e1.addEventListener("click",()=>editOnce(it));acts.appendChild(e1);
+      const e2=el("button","del","annuler cette fois");e2.type="button";e2.addEventListener("click",()=>skipOnce(it));acts.appendChild(e2);
+    }
+    if(it.type!=="note"){const e=el("button","del",serie?"modifier la série":"modifier");e.type="button";e.addEventListener("click",()=>openForm(tkey(it),it));acts.appendChild(e)}
     const del=el("button","del",it.occ?"retirer la série":"retirer");del.type="button";del.addEventListener("click",()=>removeItem(it));acts.appendChild(del);
     return acts;
   }
@@ -780,12 +823,13 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   $("gWho").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setWho(b.dataset.w)});
   $("gStart").addEventListener("change",()=>{if(!$("gEnd").value||$("gEnd").value<$("gStart").value)$("gEnd").value=addDays($("gStart").value,7)});
 
-  function openForm(t,it){
+  function openForm(t,it,preset){
     if(!canWrite)return;
-    const base=it?(items.find(x=>x.id===it.id)||it):null;
+    pendingSkip=null;
+    const base=it?(items.find(x=>x.id===it.id)||it):null, src=base||preset||null;
     editId=base?base.id:null;fType=t;openDrawer();showMode("form");
     const def=T[t], k=def.kind, f=$("evForm");f.reset();$("fErr").hidden=true;
-    setHead(base?"modifier":"nouvel événement",def.label);
+    setHead(base?"modifier":preset?"cette fois seulement":"nouvel événement",def.label);
     f.style.setProperty("--cc","var("+def.color+")");
     $("fIcon").innerHTML=def.icon;$("fKind").textContent=def.label;$("fShare").hidden=!def.shared;
     $("formBack").textContent=base?"← Retour":"← Changer de type";
@@ -798,8 +842,9 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
     $("fDate").value=base?base.date:d0;
     $("fTitle").value=base&&base.text||"";$("fStart").value=base&&base.time||"";$("fEnd").value=base&&base.end||"";$("fPlace").value=base&&base.place||"";$("fNote").value=base&&base.note||"";
     $("fRepeat").value=base&&base.repeat||"none";$("fUntil").value=base&&base.until||"";$("fUntilLbl").hidden=$("fRepeat").value==="none";
-    if(k==="garde"){setWho(base&&base.who||"papa");$("gStart").value=base?base.date:d0;$("gEnd").value=base?(base.endDate||base.date):addDays(d0,7);
-      $("gT1").value=base?base.t1||"":"17:00";$("gT2").value=base?base.t2||"":"19:00";$("gR1").value=base?base.r1||"":"17:00";$("gR2").value=base?base.r2||"":"19:00";
+    if(k==="garde"){setWho(src&&src.who||"papa");$("gStart").value=src?src.date:d0;$("gEnd").value=src?(src.endDate||src.date):addDays(d0,7);
+      $("gT1").value=src?src.t1||"":"17:00";$("gT2").value=src?src.t2||"":"19:00";$("gR1").value=src?src.r1||"":"17:00";$("gR2").value=src?src.r2||"":"19:00";
+      if(preset)$("fNote").value=preset.note||"";$("fRepeatRow").hidden=!!preset;
       if(!base)$("fRepeat").value="none"}
     const a=base&&base.alert||{};aOn=!!a.on;aWhen=(a.when&&a.when.length?a.when:[1440,60]).slice();aHow=(a.how&&a.how.length?a.how:["popup"]).slice();refreshAlert();
     $("fSave").textContent=base?"Enregistrer":"Ajouter";
@@ -814,6 +859,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
       const s=$("gStart").value,en=$("gEnd").value;
       if(!s||!en){err.textContent="Indique le début et la fin de la période.";err.hidden=false;return}
       if(en<s){err.textContent="La fin doit être après le début.";err.hidden=false;return}
+      if(en===s&&$("gT1").value&&$("gR1").value&&$("gR1").value<=$("gT1").value){err.textContent="Le même jour, l'heure de fin doit être après l'heure de début.";err.hidden=false;return}
       const rep=$("fRepeat").value, len=diffDays(s,en), step={week:7,"2week":14,month:28}[rep];
       if(step&&len>=step){err.textContent="La période est plus longue que sa répétition : raccourcis-la ou choisis un rythme plus espacé.";err.hidden=false;return}
       data={type:"garde",who:gWho,date:s,endDate:en,t1:$("gT1").value,t2:$("gT2").value,r1:$("gR1").value,r2:$("gR2").value,repeat:rep,until:rep==="none"?"":$("fUntil").value||"",note:$("fNote").value.trim(),text:GV[gWho].l};
@@ -830,8 +876,9 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
       if(k==="note"&&!prev)data.done=false;
     }
     $("fSave").disabled=true;
-    let ref=null;
+    let ref=null;const ps=pendingSkip;pendingSkip=null;
     if(prev){await patchItem(prev.id,prev._col,data);ref={id:prev.id,col:colFor(data)}}else ref=await createItem(data);
+    if(ps&&ref&&!prev){const b=items.find(x=>x.id===ps.id);if(b)await patchItem(b.id,b._col,{skip:(b.skip||[]).filter(d=>d!==ps.date).concat([ps.date])})}
     $("fSave").disabled=false;
     const target=data.date;editId=null;
     if(openDate||target){openDate=target;showMode("day");renderDay()}
@@ -849,16 +896,20 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
     if(it.type==="garde"){
       const who=it.who==="maman"?"maman":"papa";
       $("popTitle").textContent=GV[who].l;
-      $("popWhen").textContent="Du "+fmtLong(it.date)+(it.t1?" ("+span(it.t1,it.t2)+")":"")+" au "+fmtLong(it.oEnd||it.endDate||it.date)+(it.r1?" ("+span(it.r1,it.r2)+")":"");
+      const fin=it.oEnd||it.endDate||it.date;
+      $("popWhen").textContent=it.jour?"Ce jour seulement : "+fmtLong(it.date):fin===it.date?cap(fmtLong(it.date))+(it.t1||it.r1?" · "+span(it.t1,it.r1):""):"Du "+fmtLong(it.date)+(it.t1?" ("+span(it.t1,it.t2)+")":"")+" au "+fmtLong(fin)+(it.r1?" ("+span(it.r1,it.r2)+")":"");
     }else{
       $("popTitle").textContent=it.text;
       $("popWhen").textContent=(it.type==="film"?"vu le ":"")+fmtLong(it.date)+(it.time?" · "+span(it.time,it.end):"");
     }
-    const rp=REP[it.repeat||"none"];$("popRep").hidden=!rp;$("popRep").textContent=rp?"↻ Se répète "+rp+(it.until?" jusqu'au "+fmtShort(it.until):""):"";
+    const rp=REP[it.repeat||"none"];$("popRep").hidden=!rp;$("popRep").textContent=rp?"↻ Se répète "+rp+(it.until?" jusqu'au "+fmtShort(it.until)+" "+it.until.slice(0,4):""):"";
     $("popPlace").textContent=it.place?"Lieu : "+it.place:"";$("popPlace").hidden=!it.place;
     $("popNote").textContent=it.note||"";$("popNote").hidden=!it.note;
     const al=alertLine(it);$("popAlert").hidden=!al;if(al){$("popAlert").textContent=al.text;$("popAlert").className="sync "+al.cls}
-    $("popEdit").hidden=it.type==="note";$("popDel").textContent=it.occ?"retirer la série":"retirer";
+    const serie=it.type==="garde"&&it.occ&&!it.jour;
+    $("popOnce").hidden=!serie;
+    $("popEdit").hidden=it.type==="note"||!!it.jour;$("popEdit").textContent=serie?"modifier la série":"modifier";
+    $("popDel").textContent=it.jour?"revenir au planning habituel":it.occ?"retirer la série":"retirer";
   }
   function openPop(it,anchor){
     popItem=it;fillPop(it);
@@ -870,6 +921,15 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   }
   function closePop(){popItem=null;$("pop").hidden=true;$("popscrim").hidden=true}
   $("popOk").addEventListener("click",closePop);$("popscrim").addEventListener("click",closePop);
+  $("popSkip").addEventListener("click",()=>{const it=popItem;closePop();if(it&&canWrite)skipOnce(it)});
+  $("popEditOnce").addEventListener("click",()=>{const it=popItem;closePop();if(it&&canWrite)editOnce(it)});
+  $("gDaySeg").addEventListener("click",async e=>{
+    const b=e.target.closest("button");if(!b||!openDate||!canWrite)return;
+    const v=b.dataset.g, ex=overOf(openDate);
+    if(v==="auto"){if(ex)await removeItem(ex)}
+    else if(ex){if(ex.who!==v)await patchItem(ex.id,ex._col,{who:v,text:GV[v].l})}
+    else await createItem({type:"garde",jour:true,who:v,date:openDate,endDate:openDate,repeat:"none",text:GV[v].l});
+  });
   $("popDel").addEventListener("click",()=>{const it=popItem;closePop();if(it&&canWrite)removeItem(it)});
   $("popEdit").addEventListener("click",()=>{const it=popItem;closePop();if(it&&canWrite){openDate=it.date;openForm(tkey(it),it)}});
 
