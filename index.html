@@ -245,6 +245,51 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
 
 .gate{position:fixed;inset:0;z-index:50;background:var(--paper);display:grid;place-items:center;padding:16px}
 .gate .form{width:min(380px,100%)}
+/* Budget : charges de l'enfant (structure produite par commun.js) */
+.budget{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.bud-head h2{font-family:var(--f-display);font-style:italic;font-weight:400;font-size:30px;line-height:1.1;margin:0}
+.bud-head p{margin:4px 0 0;color:var(--ink-soft);max-width:60ch}
+.charges{display:flex;flex-direction:column;gap:14px;max-width:760px}
+.ch-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:stretch}
+.ch-in{width:100%;min-width:0;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 11px}
+.ch-in:focus{border-color:var(--sun);outline:none}
+.ch-date{grid-column:1}
+.ch-photo{grid-column:2/4;border:1.5px dashed var(--line);border-radius:12px;padding:9px 11px;color:var(--ink-soft);cursor:pointer;display:flex;align-items:center;font-size:14px}
+.ch-photo.on{border-style:solid;border-color:var(--c-medical);color:var(--ink);font-weight:700}
+.ch-add{border:0;border-radius:999px;background:var(--sun);color:#3A2B17;font-weight:700;font-size:22px;line-height:1;min-height:42px}
+.ch-add:hover{background:#FFD447}
+@media (max-width:620px){.ch-form{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.ch-date{grid-column:1}.ch-photo{grid-column:1/3}.ch-add{grid-column:1/3}}
+.ch-msg{margin:0;font-size:13px;color:var(--ink-soft);min-height:1.2em}
+.ch-msg.bad{color:var(--danger)}
+.ch-rep{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px}
+.ch-rep-b{color:var(--ink-soft)}
+.ch-part{width:74px}
+.ch-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.ch-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ch-stat{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ch-stat span{font-size:12px;color:var(--ink-soft)}
+.ch-stat b{font-family:var(--f-display);font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.ch-bilan{border-radius:14px;padding:10px 14px;font-weight:700;border:1.5px solid var(--line);background:var(--sun-soft)}
+.ch-bilan.ok{border-color:var(--sage);background:transparent;color:var(--sage)}
+.ch-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ch-empty{font-family:var(--f-hand);font-size:19px;color:var(--ink-soft);line-height:1.15}
+.ch-it{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;background:var(--bebe-bg);border:1px solid var(--line);border-left:4px solid var(--c-bebe);border-radius:12px;padding:8px 12px}
+.ch-it.done{opacity:.6}
+.ch-chk{width:20px;height:20px;accent-color:var(--c-medical)}
+.ch-body{min-width:0;overflow-wrap:anywhere}
+.ch-body b{display:block}
+.ch-body small{color:var(--ink-soft);font-size:13px}
+.ch-amt{font-family:var(--f-display);font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ch-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:620px){.ch-it{grid-template-columns:24px minmax(0,1fr) auto}.ch-acts{grid-column:2/4;justify-content:flex-start}}
+.ch-tk,.ch-del{border:0;background:none;padding:2px 0;font-size:13px;color:var(--ink-soft);text-decoration:underline}
+.ch-tk.has{color:var(--ink);font-weight:700}
+.pb-modal{position:fixed;inset:0;z-index:40;background:rgba(40,28,8,.6);display:grid;place-items:center;padding:16px}
+.pb-modal-box{background:var(--card);border:2px solid var(--sun);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;max-width:min(620px,100%);max-height:92vh}
+.pb-modal-box img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px;background:#fff}
+.pb-modal-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.pb-btn{border:0;background:var(--ink);color:var(--paper);border-radius:999px;padding:10px 18px;font-weight:700}
+.pb-btn.ghost{background:none;color:var(--ink-soft);text-decoration:underline}
 .frieze{height:46px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='46' viewBox='0 0 160 46'><path d='M0 38 Q40 28 80 38 T160 38' fill='none' stroke='%237D8C55' stroke-width='2'/><g transform='translate(30 22)'><g fill='%23F2C230'><ellipse cx='0' cy='-8' rx='4' ry='7'/><ellipse cx='0' cy='8' rx='4' ry='7'/><ellipse cx='-8' cy='0' rx='7' ry='4'/><ellipse cx='8' cy='0' rx='7' ry='4'/><ellipse cx='6' cy='-6' rx='3.5' ry='6' transform='rotate(45 6 -6)'/><ellipse cx='-6' cy='6' rx='3.5' ry='6' transform='rotate(45 -6 6)'/><ellipse cx='-6' cy='-6' rx='3.5' ry='6' transform='rotate(-45 -6 -6)'/><ellipse cx='6' cy='6' rx='3.5' ry='6' transform='rotate(-45 6 6)'/></g><circle r='4.5' fill='%237D5A1E'/></g><path d='M60 36 q6 -10 14 -8 q-6 6 -14 8z' fill='%237D8C55'/><g transform='translate(112 24)' fill='%23D9826B'><circle cx='0' cy='-5' r='4'/><circle cx='5' cy='-1' r='4'/><circle cx='3' cy='5' r='4'/><circle cx='-3' cy='5' r='4'/><circle cx='-5' cy='-1' r='4'/><circle r='2.5' fill='%23F2C230'/></g><path d='M136 38 q4 -12 12 -12 q-2 8 -12 12z' fill='%237D8C55'/></svg>") repeat-x left center;opacity:.9}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -260,6 +305,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
       <nav class="views" aria-label="Vues">
         <a href="#calendrier" id="vCal" aria-current="page">Agenda</a>
         <a href="#recap" id="vRecap">Liste</a>
+        <a href="#budget" id="vBudget">Budget</a>
       </nav>
       <div class="nav">
         <button id="prev" aria-label="Mois précédent">←</button>
@@ -300,6 +346,14 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
       <div class="frow" id="typeFilters" role="group" aria-label="Types affichés"></div>
     </div>
     <div id="recapList" class="rgroup"></div>
+  </section>
+
+  <section class="budget" id="viewBudget" hidden aria-labelledby="budTitle">
+    <div class="bud-head">
+      <h2 id="budTitle">Charges de l'enfant</h2>
+      <p>Les dépenses pour elle, partagées avec sa maman : qui a payé, la part de chacun, et la photo du ticket.</p>
+    </div>
+    <div class="charges" id="charges"></div>
   </section>
 
   <p class="status" id="status" role="status"></p>
@@ -423,6 +477,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
 </div>
 
 <script src="config.js"></script>
+<script src="commun.js?v=1512"></script>
 <script>
 (function(){
   const MONTHS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -484,12 +539,12 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   const now=new Date();
   let view={y:now.getFullYear(),m:now.getMonth()};
   let raw=[], items=[];
-  let code="", role=null, canWrite=false, owner=false, seePriv=false, pending=0, timers=false;
+  let code="", role=null, canWrite=false, owner=false, seePriv=false, pending=0, timers=false, chargesUI=null, parentMe="papa";
   let openDate=null, mode="day", fType=null, editId=null, popItem=null, gWho="papa";
   let aOn=false, aWhen=[], aHow=[];
   let recapPeriod="avenir", recapTypes=null, recapSearch="";
   const KEY="planning-boheme-code";
-  const colFor=d=>(d.type==="garde"||(d.type==="rdv"&&d.cat==="bebe"))?"fille":"items";
+  const colFor=d=>(d.type==="garde"||d.type==="charge"||d.type==="reglages"||(d.type==="rdv"&&d.cat==="bebe"))?"fille":"items";
   const clean=d=>{const o=Object.assign({},d);["_col","id","occ","baseDate","oEnd","cal","_a","_b"].forEach(k=>delete o[k]);return o};
   function merge(){items=raw.map(x=>{const o=norm(x,"");o._col=colFor(o);return o})}
 
@@ -505,7 +560,9 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
     try{
       const j=await api("list");
       if(pending>0)return;
-      role=j.role;canWrite=!!j.write;seePriv=owner=role==="tout";raw=j.events||[];merge();
+      role=j.role;canWrite=!!j.write;seePriv=owner=role==="tout";parentMe=j.parent||"papa";raw=j.events||[];merge();
+      /* La maman a sa propre interface */
+      if(role==="bebe"){location.replace("enfant.html#k="+encodeURIComponent(code));return}
       $("gate").hidden=true;applyRole();$("status").textContent=j.nom?"Connecté : "+j.nom:"";startTimers();
     }catch(e){
       if(e.message==="code")askCode("Ce code n'est pas reconnu. Vérifie ton lien personnel.");
@@ -558,77 +615,24 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   }
   async function deleteDoc(id){raw=raw.filter(x=>x.id!==id);merge();render();await push("delete",{id})}
   async function removeItem(it){await deleteDoc(it.id)}
+  async function saveSettings(p){
+    const s=raw.find(x=>x.type==="reglages");
+    if(s){await patchItem(s.id,"fille",p);return}
+    const ev=Object.assign({id:"reglages",type:"reglages",date:"2000-01-01",createdAt:Date.now()},p);
+    raw.push(ev);merge();render();await push("save",{event:ev});
+  }
 
   /* Récurrence */
-  function occurrences(it,fromK,toK){const o=occAll(it,fromK,toK);return it.skip&&it.skip.length?o.filter(k=>!it.skip.includes(k)):o}
-  function occAll(it,fromK,toK){
-    const rep=it.repeat||"none";
-    if(rep==="none")return it.date>=fromK&&it.date<=toK?[it.date]:[];
-    const end=it.until&&it.until<toK?it.until:toK, out=[];
-    if(end<it.date)return out;
-    if(rep==="week"||rep==="2week"){
-      const step=rep==="week"?7:14;let n=fromK>it.date?Math.ceil(diffDays(it.date,fromK)/step):0;
-      for(let k=addDays(it.date,n*step),i=0;k<=end&&i<400;k=addDays(k,step),i++)out.push(k);
-      return out;
-    }
-    const b=parse(it.date), day=b.getDate(), stepM=rep==="month"?1:12, f=parse(fromK>it.date?fromK:it.date);
-    let i=Math.max(0,Math.floor(((f.getFullYear()-b.getFullYear())*12+f.getMonth()-b.getMonth())/stepM)-1);
-    for(let g=0;g<400;g++,i++){
-      const m=b.getMonth()+i*stepM, d=new Date(b.getFullYear(),m,day);
-      if(d.getMonth()!==mod(m,12))continue;
-      const k=key(d);if(k>end)break;if(k>=fromK)out.push(k);
-    }
-    return out;
-  }
+  const occurrences=PB.occurrences;
   const gLen=it=>Math.max(0,diffDays(it.date,it.endDate||it.date));
   function cmp(a,b){return a.date.localeCompare(b.date)||(a.time||a.t1||"99").localeCompare(b.time||b.t1||"99")||(a.createdAt||0)-(b.createdAt||0)}
   /* Événements datés (hors garde) entre deux dates */
   function expand(fromK,toK){
-    const out=[];items.forEach(it=>{if(!it.date||it.type==="garde")return;occurrences(it,fromK,toK).forEach(k=>out.push(k===it.date&&(it.repeat||"none")==="none"?it:Object.assign({},it,{date:k,baseDate:it.date,occ:true})))});
+    const out=[];items.forEach(it=>{if(!it.date||it.type==="garde"||it.type==="charge"||it.type==="reglages")return;occurrences(it,fromK,toK).forEach(k=>out.push(k===it.date&&(it.repeat||"none")==="none"?it:Object.assign({},it,{date:k,baseDate:it.date,occ:true})))});
     return out.sort(cmp);
   }
-  /* Garde : on « peint » la ligne du temps minute par minute.
-     Ordre : défaut maman (dès la première garde saisie) < périodes et séries < modifications d'un seul jour. */
-  const tmin=(hm,def)=>{if(!hm)return def;const p=hm.split(":").map(Number);return p[0]*60+p[1]};
-  const byCreated=(a,b)=>(a.createdAt||0)-(b.createdAt||0);
-  const WHO3=[null,"papa","maman"];
-  function gardeMap(fromK,toK){
-    const all=items.filter(it=>it.type==="garde"&&it.date), map={};
-    if(!all.length)return map;
-    const first=all.reduce((a,it)=>it.date<a?it.date:a,all[0].date);
-    const n=diffDays(fromK,toK)+1, N=n*1440, arr=new Uint8Array(N), own=new Uint16Array(N), occs=[null];
-    const s0=Math.max(0,diffDays(fromK,first)*1440);
-    if(s0<N)arr.fill(2,s0);
-    const paint=(a,b,code,occ)=>{occ._a=a;occ._b=b;a=Math.max(0,a);b=Math.min(N,b);if(b<=a)return;occs.push(occ);arr.fill(code,a,b);own.fill(occs.length-1,a,b)};
-    /* les périodes longues d'abord, les courtes par-dessus : un vendredi papa l'emporte sur une longue période maman */
-    all.filter(it=>!it.jour).sort((x,y)=>gLen(y)-gLen(x)||byCreated(x,y)).forEach(it=>{
-      const len=gLen(it);
-      occurrences(it,addDays(fromK,-len),toK).forEach(st=>{
-        const e=addDays(st,len), occ=Object.assign({},it,{date:st,oEnd:e,occ:(it.repeat||"none")!=="none",baseDate:it.date});
-        paint(diffDays(fromK,st)*1440+tmin(it.t1,len?720:0),diffDays(fromK,e)*1440+tmin(it.r1,len?720:1440),it.who==="maman"?2:1,occ);
-      });
-    });
-    all.filter(it=>it.jour).sort(byCreated).forEach(it=>{
-      if(it.date<fromK||it.date>toK)return;
-      const a=diffDays(fromK,it.date)*1440;paint(a,a+1440,it.who==="maman"?2:1,Object.assign({},it,{oEnd:it.date}));
-      (map[it.date]=map[it.date]||{}).over=it;
-    });
-    for(let d=0;d<n;d++){
-      const k=addDays(fromK,d), base=d*1440, m=map[k]||(map[k]={});m.trans=[];
-      for(let i=(d===0?1:0);i<1440;i++){
-        const p=base+i;
-        if(arr[p]===arr[p-1]||!arr[p]||!arr[p-1])continue;
-        const oNew=occs[own[p]], oOld=occs[own[p-1]];let time="", occ=oNew||oOld;
-        if(oNew&&oNew._a===p){occ=oNew;time=oNew.jour?"":span(oNew.t1,oNew.t2)}
-        else if(oOld&&oOld._b===p){occ=oOld;time=oOld.jour?"":span(oOld.r1,oOld.r2)}
-        m.trans.push({who:WHO3[arr[p]],time,occ,min:i});
-      }
-      const tr=m.trans;
-      if(tr.length===1&&tr[0].min>0){m.am=WHO3[arr[base+tr[0].min-1]];m.pm=WHO3[arr[base+tr[0].min]]}
-      else m.am=m.pm=WHO3[arr[base+780]];
-    }
-    return map;
-  }
+  /* Garde : le calcul est dans commun.js, partagé avec l'interface de la maman */
+  function gardeMap(f,t){return PB.gardeMap(items,f,t)}
   const overOf=k=>items.find(x=>x.type==="garde"&&x.jour&&x.date===k);
   let pendingSkip=null;
   function skipOnce(o){const b=items.find(x=>x.id===o.id);if(!b)return;return patchItem(b.id,b._col,{skip:(b.skip||[]).filter(d=>d!==o.date).concat([o.date])})}
@@ -688,6 +692,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
       grid.appendChild(cell);
     }
     renderLegend();
+    if(chargesUI)chargesUI.render();
     if(location.hash==="#recap")renderRecap();
     if(openDate&&mode==="day")renderDay();
     if(popItem){const base=items.find(x=>x.id===popItem.id);if(!base)closePop();else{popItem=Object.assign({},base,{date:popItem.date,occ:popItem.occ,oEnd:popItem.oEnd});fillPop(popItem)}}
@@ -748,10 +753,10 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   $("period").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;recapPeriod=b.dataset.p;[...$("period").children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderRecap()});
   let sT=null;$("search").addEventListener("input",e=>{clearTimeout(sT);sT=setTimeout(()=>{recapSearch=e.target.value;renderRecap()},150)});
   function route(){
-    const recap=location.hash==="#recap";
-    $("viewCal").hidden=recap;$("viewRecap").hidden=!recap;
-    if(recap){$("vRecap").setAttribute("aria-current","page");$("vCal").removeAttribute("aria-current");renderRecap()}
-    else{$("vCal").setAttribute("aria-current","page");$("vRecap").removeAttribute("aria-current")}
+    const h=location.hash, v=h==="#recap"?"recap":h==="#budget"?"budget":"cal";
+    $("viewCal").hidden=v!=="cal";$("viewRecap").hidden=v!=="recap";$("viewBudget").hidden=v!=="budget";
+    [["vCal","cal"],["vRecap","recap"],["vBudget","budget"]].forEach(([id,k])=>{if(k===v)$(id).setAttribute("aria-current","page");else $(id).removeAttribute("aria-current")});
+    if(v==="recap")renderRecap();
   }
   window.addEventListener("hashchange",route);
 
@@ -769,8 +774,8 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
     const g=gardeMap(addDays(openDate,-1),openDate)[openDate], gs=$("gState");
     const who=g&&(g.pm||g.am);gs.hidden=!who;gs.textContent="";
     if(who){gs.style.setProperty("--gc",GV[who].c);gs.style.setProperty("--gbg",GV[who].bg);gs.style.setProperty("--gi",GV[who].i);
-      const i=el("span","ic");i.innerHTML=GARDE_ICON[who];gs.append(i,document.createTextNode((g.am&&g.pm&&g.am!==g.pm?"Échange : "+GV[g.am].l.toLowerCase()+" puis "+GV[g.pm].l.toLowerCase():GV[who].l)+(g.over?" · ce jour seulement":"")))}
-    const ov=g&&g.over?g.over.who:"auto";
+      const i=el("span","ic");i.innerHTML=GARDE_ICON[who];gs.append(i,document.createTextNode((g.am&&g.pm&&g.am!==g.pm?"Échange : "+GV[g.am].l.toLowerCase()+" puis "+GV[g.pm].l.toLowerCase():GV[who].l)+(g.over?(g.over.jour?" · ce jour seulement":" · exception"+(g.over.note?" ("+g.over.note+")":"")):"")))}
+    const ov=g&&g.over&&g.over.jour?g.over.who:"auto";
     [...$("gDaySeg").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.g===ov)));
     const ul=$("items");ul.textContent="";
     const list=expand(openDate,openDate).filter(it=>seePriv||it._col==="fille");
@@ -780,8 +785,8 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
       const o=t.occ, li=el("li","it garde");li.style.setProperty("--gc",GV[t.who].c);li.style.setProperty("--gbg",GV[t.who].bg);li.style.setProperty("--gi",GV[t.who].i);
       const ic=el("span","ico");ic.innerHTML=GARDE_ICON[t.who];li.appendChild(ic);
       const b=el("div","body");b.appendChild(el("b",null,"Chez "+t.who+(t.time?(t.time.includes("–")?" · entre "+t.time.replace("–"," et "):" · à "+t.time):"")));
-      if(o)b.appendChild(el("small",null,o.jour?"Modification de ce jour seulement":["Période "+GV[o.who==="maman"?"maman":"papa"].l.toLowerCase()+(o.oEnd&&o.oEnd!==o.date?" du "+fmtShort(o.date)+" au "+fmtShort(o.oEnd):" du "+fmtShort(o.date)),REP[o.repeat||"none"]?"↻ "+REP[o.repeat]:"",o.note].filter(Boolean).join(" · ")));
-      li.appendChild(b);if(canWrite&&o&&!o.jour)li.appendChild(actions(o));ul.appendChild(li)});
+      if(o)b.appendChild(el("small",null,o.jour?"Modification de ce jour seulement":o.exc?"Exception"+(o.note?" : "+o.note:"")+" du "+fmtShort(o.date)+" au "+fmtShort(o.oEnd):["Période "+GV[o.who==="maman"?"maman":"papa"].l.toLowerCase()+(o.oEnd&&o.oEnd!==o.date?" du "+fmtShort(o.date)+" au "+fmtShort(o.oEnd):" du "+fmtShort(o.date)),REP[o.repeat||"none"]?"↻ "+REP[o.repeat]:"",o.note].filter(Boolean).join(" · ")));
+      li.appendChild(b);if(canWrite&&o&&!o.jour&&!o.exc)li.appendChild(actions(o));ul.appendChild(li)});
     list.forEach(it=>{
       const li=el("li","it "+it.type+(it.cat==="bebe"?" bebe":"")+(it.done?" done":""));li.style.setProperty("--cc",colorOf(it));
       const b=el("div","body");
@@ -908,7 +913,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
       const who=it.who==="maman"?"maman":"papa";
       $("popTitle").textContent=GV[who].l;
       const fin=it.oEnd||it.endDate||it.date;
-      $("popWhen").textContent=it.jour?"Ce jour seulement : "+fmtLong(it.date):fin===it.date?cap(fmtLong(it.date))+(it.t1||it.r1?" · "+span(it.t1,it.r1):""):"Du "+fmtLong(it.date)+(it.t1?" ("+span(it.t1,it.t2)+")":"")+" au "+fmtLong(fin)+(it.r1?" ("+span(it.r1,it.r2)+")":"");
+      $("popWhen").textContent=it.jour?"Ce jour seulement : "+fmtLong(it.date):it.exc?"Exception du "+fmtLong(it.date)+" au "+fmtLong(fin):fin===it.date?cap(fmtLong(it.date))+(it.t1||it.r1?" · "+span(it.t1,it.r1):""):"Du "+fmtLong(it.date)+(it.t1?" ("+span(it.t1,it.t2)+")":"")+" au "+fmtLong(fin)+(it.r1?" ("+span(it.r1,it.r2)+")":"");
     }else{
       $("popTitle").textContent=it.text;
       $("popWhen").textContent=(it.type==="film"?"vu le ":"")+fmtLong(it.date)+(it.time?" · "+span(it.time,it.end):"");
@@ -919,8 +924,8 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
     const al=alertLine(it);$("popAlert").hidden=!al;if(al){$("popAlert").textContent=al.text;$("popAlert").className="sync "+al.cls}
     const serie=it.type==="garde"&&it.occ&&!it.jour;
     $("popOnce").hidden=!serie;
-    $("popEdit").hidden=it.type==="note"||!!it.jour;$("popEdit").textContent=serie?"modifier la série":"modifier";
-    $("popDel").textContent=it.jour?"revenir au planning habituel":it.occ?"retirer la série":"retirer";
+    $("popEdit").hidden=it.type==="note"||!!it.jour||!!it.exc;$("popEdit").textContent=serie?"modifier la série":"modifier";
+    $("popDel").textContent=it.jour||it.exc?"revenir au planning habituel":it.occ?"retirer la série":"retirer";
   }
   function openPop(it,anchor){
     popItem=it;fillPop(it);
@@ -951,6 +956,8 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   $("next").addEventListener("click",()=>{view.m++;if(view.m>11){view.m=0;view.y++}render()});
   $("today").addEventListener("click",()=>{const n=new Date();view={y:n.getFullYear(),m:n.getMonth()};render()});
 
+  chargesUI=PB.monterCharges($("charges"),{items:()=>items,canWrite:()=>canWrite,me:()=>parentMe,
+    create:async d=>{const r=await createItem(d);return r&&r.id},patch:(id,d)=>patchItem(id,"fille",d),remove:id=>deleteDoc(id),api,saveSettings,reload:()=>load(true)});
   route();render();init();
 })();
 </script>
