@@ -249,7 +249,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
 .budget{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
 .bud-head h2{font-family:var(--f-display);font-style:italic;font-weight:400;font-size:30px;line-height:1.1;margin:0}
 .bud-head p{margin:4px 0 0;color:var(--ink-soft);max-width:60ch}
-.charges{display:flex;flex-direction:column;gap:14px;max-width:760px}
+.charges{display:flex;flex-direction:column;gap:14px;max-width:1000px}
 .ch-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:stretch}
 .ch-in{width:100%;min-width:0;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 11px}
 .ch-in:focus{border-color:var(--sun);outline:none}
@@ -262,26 +262,19 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
 .ch-msg{margin:0;font-size:13px;color:var(--ink-soft);min-height:1.2em}
 .ch-msg.bad{color:var(--danger)}
 .ch-rep{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px}
+.ch-global{font-size:14px!important}
 .ch-rep-b{color:var(--ink-soft)}
 .ch-part{width:74px}
-.ch-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media (max-width:620px){.ch-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ch-stat{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.ch-stat span{font-size:12px;color:var(--ink-soft)}
-.ch-stat b{font-family:var(--f-display);font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.charges{--ch-line:var(--line);--ch-soft:var(--ink-soft);--ch-on:var(--sun-soft)}
+.ch-nav button{border-radius:999px!important;border-color:var(--ink)!important;background:var(--card)}
+.ch-nav button:hover{background:var(--sun-soft)}
+.ch-h{font-family:var(--f-display);font-style:italic;font-weight:400;font-size:22px!important}
 .ch-bilan{border-radius:14px;padding:10px 14px;font-weight:700;border:1.5px solid var(--line);background:var(--sun-soft)}
 .ch-bilan.ok{border-color:var(--sage);background:transparent;color:var(--sage)}
-.ch-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.ch-empty{font-family:var(--f-hand);font-size:19px;color:var(--ink-soft);line-height:1.15}
-.ch-it{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;background:var(--bebe-bg);border:1px solid var(--line);border-left:4px solid var(--c-bebe);border-radius:12px;padding:8px 12px}
-.ch-it.done{opacity:.6}
+.ch-empty{font-family:var(--f-hand);font-size:19px;color:var(--ink-soft);line-height:1.15;margin:0}
+.ch-syn,.ch-table,.ch-year{background:var(--paper);border-radius:12px}
 .ch-chk{width:20px;height:20px;accent-color:var(--c-medical)}
-.ch-body{min-width:0;overflow-wrap:anywhere}
-.ch-body b{display:block}
-.ch-body small{color:var(--ink-soft);font-size:13px}
-.ch-amt{font-family:var(--f-display);font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ch-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:620px){.ch-it{grid-template-columns:24px minmax(0,1fr) auto}.ch-acts{grid-column:2/4;justify-content:flex-start}}
+.ch-table .c-amt{font-weight:700}
 .ch-tk,.ch-del{border:0;background:none;padding:2px 0;font-size:13px;color:var(--ink-soft);text-decoration:underline}
 .ch-tk.has{color:var(--ink);font-weight:700}
 .pb-modal{position:fixed;inset:0;z-index:40;background:rgba(40,28,8,.6);display:grid;place-items:center;padding:16px}
@@ -306,6 +299,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
         <a href="#calendrier" id="vCal" aria-current="page">Agenda</a>
         <a href="#recap" id="vRecap">Liste</a>
         <a href="#budget" id="vBudget">Budget</a>
+        <a href="enfant.html" id="vEnfant" title="La page partagée avec la maman : planning de garde et charges">Enfant</a>
       </nav>
       <div class="nav">
         <button id="prev" aria-label="Mois précédent">←</button>
@@ -350,8 +344,8 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
 
   <section class="budget" id="viewBudget" hidden aria-labelledby="budTitle">
     <div class="bud-head">
-      <h2 id="budTitle">Charges de l'enfant</h2>
-      <p>Les dépenses pour elle, partagées avec sa maman : qui a payé, la part de chacun, et la photo du ticket.</p>
+      <h2 id="budTitle">Charges</h2>
+      <p>Mois par mois, les mêmes chiffres que dans la page partagée avec sa maman : qui a payé, la part de chacun, ce qui reste à régler, et les tickets.</p>
     </div>
     <div class="charges" id="charges"></div>
   </section>
@@ -477,7 +471,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
 </div>
 
 <script src="config.js"></script>
-<script src="commun.js?v=1512"></script>
+<script src="commun.js?v=1612"></script>
 <script>
 (function(){
   const MONTHS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -654,6 +648,7 @@ h1 .yr{font-style:normal;font-size:.45em;color:var(--ink-soft);margin-left:.25em
   /* Agenda */
   function iconSpan(it,cls){const s=el("span",cls||"ic");s.innerHTML=iconOf(it);if(owner&&it.alert&&it.alert.on&&it.type==="rdv"){const b=el("span","bell");b.innerHTML=BELL;s.appendChild(b)}return s}
   function render(){
+    {const n=PB.reglages(items).enfant;$("vEnfant").textContent=n||"Enfant";$("budTitle").textContent=n?"Charges "+(/^[aeiouyhàâäéèêëîïôöùûü]/i.test(n)?"d'":"de ")+n:"Charges";}
     const offset=(new Date(view.y,view.m,1).getDay()+6)%7;
     const weeks=Math.ceil((offset+new Date(view.y,view.m+1,0).getDate())/7);
     const firstK=key(new Date(view.y,view.m,1-offset)), lastK=addDays(firstK,weeks*7-1);

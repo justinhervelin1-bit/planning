@@ -16,13 +16,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600;700&family=Roboto:wght@400;500;700&display=swap">
 <style>
-/* Interface « Maison & Famille » (onglet Enfant) : fond prune sombre, cartes brun-mauve bordées de terracotta, titres pêche, violet pour la maman, brun pour le papa. Une colonne, pensée pour le téléphone. */
+/* Interface « Maison & Famille » : fond prune sombre, cartes brun-mauve bordées de terracotta, titres pêche, violet pour la maman, brun pour le papa.
+   Mise en page : le planning au centre et en grand. Sur grand écran, 3 colonnes (l'enfant à gauche, le planning au milieu, le rythme de garde à droite) puis les charges sur toute la largeur.
+   Sur téléphone : un bandeau compact pour l'enfant, puis le planning tout de suite. */
 :root{
   --bg:#1C1826; --bg-top:#4A3A40; --card:#3E3340; --card-line:#8A6058; --field:#252033; --field-line:#3B3350;
   --ink:#F4ECEA; --soft:#BBABA6; --peach:#F2B596; --peach-btn:#F0B08C; --peach-ink:#2A1A14;
   --violet:#9B7BE6; --violet-deep:#6E4FC2;
   --mam:#4B3B7D; --mam-ink:#E6DDFF; --pap:#7B5148; --pap-ink:#FFE3D8;
   --bilan:#6A4D4C; --ok:#7BD08A; --danger:#FF9D8A; --focus:#FFD27A;
+  --ch-line:#5A4A57; --ch-soft:#BBABA6; --ch-on:#4B3B7D;
   --f-display:"Noto Serif", Georgia, "Times New Roman", serif;
   --f-body:"Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme:dark;
@@ -36,117 +39,121 @@ body.ro .w-only{display:none!important}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 
-header.top{display:flex;flex-direction:column;gap:8px}
-h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,8vw,36px);line-height:1.1;margin:0;color:var(--violet);display:flex;align-items:center;gap:10px}
-.sync{color:var(--soft);font-size:16px;margin:0}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+header.top .who{flex:1 1 260px;min-width:0}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,6vw,36px);line-height:1.1;margin:0;color:var(--violet);display:flex;align-items:center;gap:10px}
+.sync{color:var(--soft);font-size:16px;margin:4px 0 0}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
-.tool{border:1.5px solid var(--violet);background:transparent;color:var(--violet);border-radius:10px;padding:6px 12px;font-size:16px}
+.tool{border:1.5px solid var(--violet);background:transparent;color:var(--violet);border-radius:10px;padding:6px 12px;font-size:16px;text-decoration:none}
 .tool:hover{background:var(--violet);color:#fff}
-.tabs{display:flex;gap:8px;background:var(--bg);margin-inline:-4px;padding:8px 4px;border-radius:14px}
-.tab{border-radius:999px;padding:9px 18px;font-weight:500;background:var(--violet);color:#fff;font-size:17px}
 
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.side{display:contents}
+#cHero{order:1}#cPlan{order:2}#cEv{order:3}#cRyt{order:4}#cChg{order:5}
 .card{background:var(--card);border:1.5px solid var(--card-line);border-radius:22px;padding:20px 16px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .card h2{margin:0;color:var(--peach);font-size:22px;font-weight:700;line-height:1.2}
+.card h3{margin:4px 0 0;font-size:16px;font-weight:700;color:var(--soft);letter-spacing:.02em}
 .lab{color:var(--soft);font-size:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .in,.ch-in{background:var(--field);border:1.5px solid var(--field-line);border-radius:12px;padding:11px 12px;min-width:0;width:100%;color:var(--ink)}
 .in::placeholder,.ch-in::placeholder{color:#8F86A0}
 .in:focus,.ch-in:focus{border-color:var(--violet);outline:none}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.plus,.ch-add{flex:none;width:50px;height:50px;border:0;border-radius:14px;background:var(--peach-btn);color:var(--peach-ink);font-size:26px;line-height:1;font-weight:500}
-.plus:hover,.ch-add:hover{background:#FFC7A6}
 .btn{border:0;border-radius:12px;background:var(--violet);color:#fff;padding:10px 16px;font-weight:500}
 .btn.sec{background:transparent;border:1.5px solid var(--card-line);color:var(--ink)}
 .txt{border:0;background:none;color:var(--soft);text-decoration:underline;padding:4px 2px;font-size:15px}
 .muted{color:var(--soft);margin:0}
 .err{color:var(--danger);margin:0;font-size:15px}
 
-/* Carte enfant */
-.hero{align-items:center;text-align:center;background:linear-gradient(180deg,#5A4548,var(--card))}
-.hero svg{width:min(240px,70%);height:auto}
-.nom{width:100%;background:transparent;border:0;border-bottom:1.5px dashed #8E7F86;text-align:center;font-family:var(--f-display);font-weight:700;font-size:clamp(26px,8vw,34px);color:var(--ink);padding:2px 0 6px}
+/* L'enfant : bandeau compact, puis carte verticale sur grand écran */
+.hero{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px 16px;align-items:center;background:linear-gradient(180deg,#5A4548,var(--card));padding:14px 16px}
+.hero svg{grid-row:1/5;width:84px;height:auto}
+.nom{width:100%;background:transparent;border:0;border-bottom:1.5px dashed #8E7F86;font-family:var(--f-display);font-weight:700;font-size:clamp(24px,6vw,30px);color:var(--ink);padding:0 0 4px}
 .nom::placeholder{color:#8E8389}
 .nom:focus{outline:none;border-bottom-color:var(--violet)}
-.pill{border-radius:999px;padding:9px 18px;font-weight:700;font-size:17px;max-width:100%}
+.pill{border-radius:16px;padding:8px 14px;font-weight:700;font-size:16.5px;justify-self:start;max-width:100%}
 .pill.now{background:var(--violet-deep);color:#fff}
 .pill.now.pap{background:var(--pap);color:var(--pap-ink)}
-.pill.next{background:var(--bg);color:var(--ink)}
+.pill.next{background:var(--bg);color:var(--ink);font-weight:500}
+.pill.evp{background:transparent;border:1.5px solid var(--peach);color:var(--peach);font-weight:500}
 .lieu{color:var(--soft);font-size:15px;margin:0}
 
-/* Calendrier de garde */
+/* Le planning */
 .mnav{display:flex;align-items:center;gap:12px}
 .mnav button{width:54px;height:48px;border-radius:12px;border:1.5px solid var(--card-line);background:transparent;color:var(--peach);font-size:18px}
-.mnav b{font-size:20px;flex:1}
+.mnav{gap:8px}
+.mnav b{font-size:19px;flex:1;text-align:center;font-family:var(--f-display);white-space:nowrap;min-width:0}
+.mnav button{width:46px}
+.mnav .today{width:auto;padding:0 10px;font-size:14px;color:var(--ink)}
 .dow,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .dow span{text-align:center;color:var(--soft);font-size:15px}
-.cell{border:0;border-radius:10px;padding:6px 5px 7px;text-align:left;min-height:54px;display:flex;flex-direction:column;gap:1px;min-width:0;color:var(--ink);
+.cell{border:0;border-radius:10px;padding:6px 5px 7px;text-align:left;min-height:58px;display:flex;flex-direction:column;gap:1px;min-width:0;color:var(--ink);
   background:linear-gradient(135deg,var(--a,#322A36) 0 50%,var(--b,#322A36) 50%)}
 .cell b{font-size:16px;line-height:1.1}
-.cell small{font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell small{font-size:12.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .hr{display:none;font-variant-numeric:tabular-nums}
+.cell .ar{display:none;font-style:normal}
+.cell{position:relative}
+.cell .ev{display:none;color:#FFE9DC;font-weight:500}
+.cell.has-ev::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--peach);box-shadow:0 0 0 2px rgba(28,24,38,.55)}
+.legend i.dot{width:10px;height:10px;border-radius:50%;background:var(--peach)}
 .cell.today{box-shadow:inset 0 0 0 2.5px #fff}
 .cell.exc{outline:2px dashed var(--peach);outline-offset:-3px}
-.cell.swap small::before{content:"→ "}
+.cell:hover{filter:brightness(1.15)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--soft);font-size:16px}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:16px;height:16px;border-radius:4px;display:block}
 .legend i.x{background:transparent;outline:2px dashed var(--peach);outline-offset:-2px}
 
-/* Rythme, exceptions */
-.rules,.excs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+/* Rythme de garde (habitudes et exceptions) */
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .rule{background:var(--field);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;border-left:5px solid var(--c)}
+.rule.x{border-left-style:dashed}
 .rule div{flex:1;min-width:0;overflow-wrap:anywhere}
 .rule b{display:block;font-weight:500}
 .rule small{color:var(--soft);font-size:14.5px}
 .rule .acts{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .rest{color:var(--soft);font-size:15.5px;margin:0}
-.sub{border-top:1px dashed var(--card-line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
-.addline{display:flex;gap:10px;align-items:flex-end}
-.addline .lab{flex:1}
+.sub{border:1.5px dashed var(--card-line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.kind{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kind button,.seg button{border:1.5px solid var(--field-line);background:var(--field);border-radius:12px;padding:10px 6px;font-size:15px}
+.kind button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff;font-weight:700}
+.entre{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.entre span{color:var(--soft);font-size:15px}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+legend{padding:0;color:var(--soft);font-size:16px;margin-bottom:6px}
 
-/* Feuille du jour */
+/* Le jour choisi */
 .scrim{position:fixed;inset:0;background:rgba(10,8,16,.6);z-index:20}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-top:1.5px solid var(--card-line);border-radius:22px 22px 0 0;
   padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px;max-height:85vh;overflow:auto}
-.sheet>*{max-width:560px;width:100%;margin-inline:auto}
 .sheet h3{margin:0;font-family:var(--f-display);font-size:22px;color:var(--peach)}
+.rule.e{border-left-color:var(--peach)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.seg button{border:1.5px solid var(--field-line);background:var(--field);border-radius:12px;padding:10px 4px;font-size:15px}
-.seg button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff;font-weight:700}
 
 /* Charges (structure produite par commun.js) */
 .ch-form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .ch-lib{grid-column:1/5}.ch-mt{grid-column:5/7}
 .ch-cat{grid-column:1/4}.ch-pay{grid-column:4/7}
-.ch-date{grid-column:1/5}
-.ch-photo{grid-column:1/-1;border:1.5px dashed var(--card-line);border-radius:12px;padding:11px 12px;color:var(--soft);cursor:pointer;display:flex;gap:8px;align-items:center}
-.ch-photo::before{content:"📷"}
+.ch-date{grid-column:1/4}
+.ch-photo{grid-column:4/6;border:1.5px dashed var(--card-line);border-radius:12px;padding:11px 12px;color:var(--soft);cursor:pointer;display:flex;gap:8px;align-items:center;min-width:0;font-size:15px}
 .ch-photo.on{border-style:solid;border-color:var(--ok);color:var(--ink)}
-.ch-add{grid-column:5/7;grid-row:3;justify-self:end}
+.ch-add{grid-column:6/7;justify-self:end;width:50px;height:50px;border:0;border-radius:14px;background:var(--peach-btn);color:var(--peach-ink);font-size:26px;line-height:1;font-weight:500}
+.ch-add:hover{background:#FFC7A6}
 .ch-msg{margin:0;color:var(--soft);font-size:15px;min-height:1.2em}
 .ch-msg.bad{color:var(--danger)}
 .ch-rep{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:16px}
 .ch-rep-b{color:var(--soft)}
 .ch-part{width:64px;padding-left:8px;padding-right:4px;text-align:center}
-.ch-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
-.ch-stat span{display:block;font-size:19px}
-.ch-stat b{font-family:var(--f-display);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
-.ch-bilan{background:var(--bilan);border-radius:14px;padding:12px 14px;font-weight:700;font-size:19px}
-.ch-bilan.ok::before{content:"✅ "}
-.ch-bilan.due::before{content:"💶 "}
-.ch-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.ch-empty{color:var(--soft);font-size:16.5px;border-top:1px solid var(--card-line);padding-top:10px}
-.ch-it{background:var(--field);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;align-items:center}
-.ch-it.done{opacity:.6}
+.ch-h{color:var(--peach)}
+.ch-bilan{background:var(--bilan);border-radius:14px;padding:12px 14px;font-weight:700;font-size:18px}
+.ch-bilan.ok{background:var(--field);font-weight:500}
+.ch-empty{color:var(--soft);font-size:16px;margin:0}
 .ch-chk{width:22px;height:22px;accent-color:var(--violet)}
-.ch-body{min-width:0;overflow-wrap:anywhere}
-.ch-body b{display:block;font-weight:500}
-.ch-body small{color:var(--soft);font-size:14px}
-.ch-amt{font-family:var(--f-display);font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ch-acts{grid-column:2/4;display:flex;gap:14px;flex-wrap:wrap}
+.ch-table .c-amt{font-weight:700}
 .ch-tk,.ch-del{border:0;background:none;padding:2px 0;font-size:15px;color:var(--soft);text-decoration:underline}
 .ch-tk.has{color:var(--peach);font-weight:500}
-.ch-tk.has::before{content:"🧾 "}
 .pb-modal{position:fixed;inset:0;z-index:40;background:rgba(10,8,16,.85);display:grid;place-items:center;padding:16px}
 .pb-modal-box{background:var(--card);border:1.5px solid var(--card-line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;max-width:min(560px,100%);max-height:92vh}
 .pb-modal-box img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px;background:#fff}
@@ -156,19 +163,50 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,8vw,36px);l
 
 .gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:16px}
 .gate .card{width:min(400px,100%)}
+
+@media (max-width:520px){
+  .ch-date{grid-column:1/-1}.ch-photo{grid-column:1/6}
+}
+@media (min-width:560px){
+  .cell{min-height:76px;padding:8px 8px 9px;border-radius:12px}
+  .cell b{font-size:18px}.cell small{font-size:14px}.cell .hr{display:block;white-space:normal;line-height:1.25}.cell .ar{display:inline}.cell .ev{display:block}
+  .mnav{gap:12px}.mnav b{font-size:22px}.mnav button{width:54px}.mnav .today{padding:0 14px;font-size:15px}
+  .dow,.cal{gap:7px}
+}
+@media (min-width:760px){
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);border:1.5px solid var(--card-line);border-radius:22px;padding:22px}
+  .card{padding:22px 20px}
+}
+@media (min-width:1180px){
+  .wrap{max-width:1420px}
+  .grid{grid-template-columns:240px minmax(0,1fr) 330px;grid-template-areas:"hero plan ryt" "chg chg chg"}
+  .side{display:flex;flex-direction:column;gap:16px;grid-area:hero;min-width:0}
+  #cPlan{grid-area:plan}#cRyt{grid-area:ryt}#cChg{grid-area:chg}
+  #cEv .rule{flex-direction:column;gap:4px}#cEv .rule .acts{flex-direction:row;gap:12px}
+  .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 18px}
+  .hero svg{width:min(190px,80%)}
+  .nom{text-align:center}
+  .pill{justify-self:center;align-self:center}
+  .cell{min-height:104px}
+  .cell b{font-size:20px}.cell small{font-size:15px}
+  .mnav b{font-size:26px}
+}
+@media (min-width:1500px){.grid{grid-template-columns:280px minmax(0,1fr) 380px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <h1><span aria-hidden="true">🏡</span>Maison & Famille</h1>
-    <p class="sync" id="sync" role="status">☁️ Connexion…</p>
+    <div class="who">
+      <h1><span aria-hidden="true">🏡</span>Maison &amp; Famille</h1>
+      <p class="sync" id="sync" role="status">☁️ Connexion…</p>
+    </div>
     <div class="tools">
+      <a class="tool" id="lnkBoheme" href="./" hidden>← Mon planning</a>
       <button class="tool" id="btnExport" type="button">⬇️ Exporter</button>
       <button class="tool w-only" id="btnRegl" type="button" aria-expanded="false">⚙️ Réglages</button>
     </div>
-    <div class="tabs"><span class="tab">🦊 Enfant</span></div>
   </header>
 
   <section class="card w-only" id="regl" hidden>
@@ -177,11 +215,13 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,8vw,36px);l
       <label class="lab">Prénom du papa<input class="in" id="rPapa" maxlength="20"></label>
       <label class="lab">Prénom de la maman<input class="in" id="rMaman" maxlength="20"></label>
     </div>
-    <p class="muted">Ces prénoms s'affichent partout : calendrier, échanges, charges.</p>
+    <p class="muted">Ces prénoms s'affichent partout : planning, échanges, charges.</p>
   </section>
 
-  <section class="card hero" aria-label="Enfant">
-    <svg viewBox="0 0 240 190" role="img" aria-label="Renard assis">
+  <div class="grid">
+    <div class="side">
+    <section class="card hero" id="cHero" aria-label="Aujourd'hui">
+      <svg viewBox="0 0 240 190" role="img" aria-label="Renard assis">
       <ellipse cx="120" cy="178" rx="96" ry="9" fill="#7A5A50"/>
       <path d="M150 150c40 6 62-22 54-58-4-14-12-22-18-26 6 26-6 48-40 56z" fill="#E0834F"/>
       <path d="M186 66c8 6 16 16 18 30 2 10 1 20-3 28-2-22-8-40-21-52z" fill="#FFF6EA"/>
@@ -197,79 +237,79 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,8vw,36px);l
       <ellipse cx="104" cy="176" rx="13" ry="7" fill="#5C3A2C"/><ellipse cx="134" cy="176" rx="13" ry="7" fill="#5C3A2C"/>
       <path d="M40 176c2-8 6-8 8 0M48 176c2-8 6-8 8 0M186 176c2-8 6-8 8 0M194 176c2-8 6-8 8 0" stroke="#9BC46A" stroke-width="3" fill="none" stroke-linecap="round"/>
     </svg>
-    <input class="nom" id="nom" maxlength="24" placeholder="Prénom de l'enfant" aria-label="Prénom de l'enfant">
-    <span class="pill now" id="pNow">Aujourd'hui : …</span>
-    <span class="pill next" id="pNext">Prochain échange : …</span>
-    <p class="lieu" id="pLieu" hidden></p>
-  </section>
-
-  <section class="card" aria-labelledby="hGarde">
-    <h2 id="hGarde">🏠 Garde partagée</h2>
-    <div class="mnav">
-      <button id="mPrev" type="button" aria-label="Mois précédent">◀</button>
-      <b id="mTitle">décembre 2026</b>
-      <button id="mNext" type="button" aria-label="Mois suivant">▶</button>
+      <input class="nom" id="nom" maxlength="24" placeholder="Son prénom" aria-label="Prénom">
+      <span class="pill now" id="pNow">…</span>
+      <span class="pill next" id="pNext">…</span>
+      <span class="pill evp" id="pEv" hidden></span>
+      <p class="lieu" id="pLieu" hidden></p>
+    </section>
+    <section class="card" id="cEv" aria-labelledby="hEv">
+      <h2 id="hEv">📅 Événements</h2>
+      <ul class="rules" id="evs"></ul>
+      <button class="btn sec w-only" id="evNew" type="button" style="align-self:flex-start">+ Ajouter un événement</button>
+    </section>
     </div>
-    <div>
-      <div class="dow" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-      <div class="cal" id="cal" style="margin-top:6px"></div>
-    </div>
-    <div class="legend">
-      <span><i style="background:var(--mam)"></i><span id="lgM">Chez Vero</span></span>
-      <span><i style="background:var(--pap)"></i><span id="lgP">Chez Ju</span></span>
-      <span><i class="x"></i>Exception (vacances…)</span>
-    </div>
-    <p class="muted" style="font-size:15px">Touche un jour pour voir l'heure d'échange ou changer ce jour-là.</p>
-  </section>
 
-  <section class="card" aria-labelledby="hRythme">
-    <h2 id="hRythme">⚙️ Rythme de garde</h2>
-    <ul class="rules" id="rules"></ul>
-    <p class="rest" id="rest"></p>
-    <button class="btn sec w-only" id="ruleNew" type="button" style="align-self:flex-start">+ Ajouter une règle</button>
-    <form class="sub w-only" id="ruleForm" hidden autocomplete="off">
-      <label class="lab">Chez<select class="in" id="fWho"></select></label>
-      <div class="row">
-        <label class="lab">Du<input class="in" id="fD1" type="date" required></label>
-        <label class="lab">à (heure)<input class="in" id="fT1" type="time"></label>
+    <section class="card" id="cPlan" aria-labelledby="hGarde">
+      <h2 id="hGarde">🏠 Planning</h2>
+      <div class="mnav">
+        <button id="mPrev" type="button" aria-label="Mois précédent">◀</button>
+        <b id="mTitle">décembre 2026</b>
+        <button class="today" id="mToday" type="button">Aujourd'hui</button>
+        <button id="mNext" type="button" aria-label="Mois suivant">▶</button>
       </div>
-      <div class="row">
-        <label class="lab">Au<input class="in" id="fD2" type="date" required></label>
-        <label class="lab">à (heure)<input class="in" id="fT2" type="time"></label>
+      <div>
+        <div class="dow" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div class="cal" id="cal" style="margin-top:6px"></div>
       </div>
-      <div class="row">
-        <label class="lab">Répétition<select class="in" id="fRep">
-          <option value="week">Chaque semaine</option><option value="2week">Une semaine sur deux</option><option value="month">Chaque mois</option><option value="none">Une seule fois</option>
-        </select></label>
-        <label class="lab">Jusqu'au (facultatif)<input class="in" id="fUntil" type="date"></label>
+      <div class="legend">
+        <span><i style="background:var(--mam)"></i><span id="lgM">Chez Vero</span></span>
+        <span><i style="background:var(--pap)"></i><span id="lgP">Chez Ju</span></span>
+        <span><i class="x"></i>Exception (vacances, fêtes…)</span>
+        <span><i class="dot"></i>Événement</span>
       </div>
-      <p class="err" id="fErr" hidden></p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit" id="fSave">Enregistrer la règle</button><button class="btn sec" type="button" id="fCancel">Annuler</button></div>
-    </form>
-    <label class="lab">Échange (jour, heure, lieu)<input class="in" id="echange" maxlength="120" placeholder="ex. lundi à la sortie de l'école, 16h30"></label>
-  </section>
+      <p class="muted" style="font-size:15px">Touche un jour pour voir les heures ou changer ce jour-là.</p>
+    </section>
 
-  <section class="card" aria-labelledby="hExc">
-    <h2 id="hExc">📌 Exceptions (vacances, fêtes…)</h2>
-    <form class="w-only" id="excForm" autocomplete="off" style="display:flex;flex-direction:column;gap:10px">
-      <div class="row">
-        <label class="lab">Du<input class="in" id="xD1" type="date" required></label>
-        <label class="lab">Au<input class="in" id="xD2" type="date" required></label>
-      </div>
-      <div class="addline">
-        <label class="lab" style="flex:.6">Chez<select class="in" id="xWho"></select></label>
-        <label class="lab">Note<input class="in" id="xNote" maxlength="60" placeholder="ex. vacances de Noël"></label>
-        <button class="plus" type="submit" aria-label="Ajouter l'exception">+</button>
-      </div>
-      <p class="err" id="xErr" hidden></p>
-    </form>
-    <ul class="excs" id="excs"></ul>
-  </section>
+    <section class="card" id="cRyt" aria-labelledby="hRythme">
+      <h2 id="hRythme">⚙️ Rythme de garde</h2>
+      <p class="rest" id="rest"></p>
+      <h3>D'habitude</h3>
+      <ul class="rules" id="rules"></ul>
+      <h3>Exceptions (vacances, fêtes, jours à part)</h3>
+      <ul class="rules" id="excs"></ul>
+      <button class="btn sec w-only" id="gNew" type="button" style="align-self:flex-start">+ Ajouter</button>
+      <form class="sub w-only" id="gForm" hidden autocomplete="off">
+        <div class="kind" id="gKind" role="group" aria-label="Ce que tu ajoutes">
+          <button type="button" data-k="rep" aria-pressed="true">Ça se répète</button>
+          <button type="button" data-k="exc" aria-pressed="false">Exception</button>
+        </div>
+        <p class="muted" id="gHint" style="font-size:15px"></p>
+        <label class="lab"><span id="gWhoLab">Chez</span><select class="in" id="gWho"></select></label>
+        <label class="lab"><span id="gD1Lab">Du</span><input class="in" id="gD1" type="date" required></label>
+        <fieldset><legend id="gALab">Arrivée entre</legend>
+          <div class="entre"><input class="in" id="gA1" type="time" aria-label="Arrivée, au plus tôt"><span>et</span><input class="in" id="gA2" type="time" aria-label="Arrivée, au plus tard"></div></fieldset>
+        <label class="lab">Au<input class="in" id="gD2" type="date" required></label>
+        <fieldset><legend id="gBLab">Départ entre</legend>
+          <div class="entre"><input class="in" id="gB1" type="time" aria-label="Départ, au plus tôt"><span>et</span><input class="in" id="gB2" type="time" aria-label="Départ, au plus tard"></div></fieldset>
+        <div class="row" id="gRepRow">
+          <label class="lab">Ça revient<select class="in" id="gRep">
+            <option value="week">Chaque semaine</option><option value="2week">Une semaine sur deux</option><option value="month">Chaque mois</option>
+          </select></label>
+          <label class="lab">Jusqu'au (facultatif)<input class="in" id="gUntil" type="date"></label>
+        </div>
+        <label class="lab" id="gNoteRow">Note (facultatif)<input class="in" id="gNote" maxlength="60" placeholder="ex. vacances de Noël"></label>
+        <p class="err" id="gErr" hidden></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit" id="gSave">Enregistrer</button><button class="btn sec" type="button" id="gCancel">Annuler</button></div>
+      </form>
+      <label class="lab">Où se fait l'échange (lieu, précisions)<input class="in" id="echange" maxlength="120" placeholder="ex. à la sortie de l'école"></label>
+    </section>
 
-  <section class="card" aria-labelledby="hCh">
-    <h2 id="hCh">💶 Charges de l'enfant</h2>
-    <div id="charges" style="display:flex;flex-direction:column;gap:14px"></div>
-  </section>
+    <section class="card" id="cChg" aria-labelledby="hCh">
+      <h2 id="hCh">💶 Charges</h2>
+      <div id="charges" style="display:flex;flex-direction:column;gap:14px"></div>
+    </section>
+  </div>
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -277,10 +317,12 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,8vw,36px);l
   <h3 id="shTitle"></h3>
   <p class="muted" id="shState"></p>
   <ul class="rules" id="shTrans"></ul>
+  <ul class="rules" id="shEvs"></ul>
+  <button class="btn sec w-only" id="shEvNew" type="button" style="align-self:flex-start">+ Ajouter un événement ce jour-là</button>
   <div class="w-only" style="display:flex;flex-direction:column;gap:8px">
     <span class="lab">Ce jour-là</span>
-    <div class="seg" id="shSeg" role="group" aria-label="Garde ce jour">
-      <button type="button" data-g="auto" aria-pressed="true">Rythme habituel</button>
+    <div class="seg" id="shSeg" role="group" aria-label="Ce jour-là">
+      <button type="button" data-g="auto" aria-pressed="true">Comme d'habitude</button>
       <button type="button" data-g="papa" aria-pressed="false">Chez Ju</button>
       <button type="button" data-g="maman" aria-pressed="false">Chez Vero</button>
     </div>
@@ -288,9 +330,29 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,8vw,36px);l
   <button class="btn sec" id="shClose" type="button">Fermer</button>
 </section>
 
+<section class="sheet" id="evSheet" hidden role="dialog" aria-modal="true" aria-labelledby="evTitle">
+  <h3 id="evTitle">Nouvel événement</h3>
+  <form id="evForm" autocomplete="off" style="display:flex;flex-direction:column;gap:12px">
+    <label class="lab">Quoi<input class="in" id="eText" maxlength="80" required placeholder="ex. atelier puériculture"></label>
+    <label class="lab">Quel jour<input class="in" id="eDate" type="date" required></label>
+    <fieldset><legend>Horaires (facultatif)</legend>
+      <div class="entre"><input class="in" id="eT1" type="time" aria-label="Heure de début"><span>à</span><input class="in" id="eT2" type="time" aria-label="Heure de fin"></div></fieldset>
+    <label class="lab">Où (facultatif)<input class="in" id="ePlace" maxlength="80" placeholder="ex. maison de la petite enfance"></label>
+    <label class="lab">Note (facultatif)<input class="in" id="eNote" maxlength="200" placeholder="ex. apporter le carnet de santé"></label>
+    <div class="row">
+      <label class="lab">Ça revient<select class="in" id="eRep">
+        <option value="none">Une seule fois</option><option value="week">Chaque semaine</option><option value="2week">Une semaine sur deux</option><option value="month">Chaque mois</option>
+      </select></label>
+      <label class="lab" id="eUntilLab">Jusqu'au (facultatif)<input class="in" id="eUntil" type="date"></label>
+    </div>
+    <p class="err" id="eErr" hidden></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit" id="eSave">Ajouter</button><button class="btn sec" type="button" id="eCancel">Annuler</button></div>
+  </form>
+</section>
+
 <div class="gate" id="gate" hidden>
   <form class="card" id="gateForm" autocomplete="off">
-    <h1 style="font-size:28px"><span aria-hidden="true">🏡</span>Maison & Famille</h1>
+    <h1 style="font-size:28px"><span aria-hidden="true">🏡</span>Maison &amp; Famille</h1>
     <p class="muted" id="gateMsg">Entre ton code d'accès personnel.</p>
     <input class="in" id="gateCode" aria-label="Code d'accès" placeholder="Code d'accès ou lien reçu">
     <button class="btn" id="gateGo" type="submit" style="align-self:flex-start">Ouvrir</button>
@@ -298,21 +360,25 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,8vw,36px);l
 </div>
 
 <script src="config.js"></script>
-<script src="commun.js?v=1512"></script>
+<script src="commun.js?v=1612"></script>
 <script>
 (function(){
   "use strict";
-  const {pad,key,parse,addDays,diffDays,span,MONTHS,SHORT,WEEK,WEEK3,gLen,isExc,gardeMap,etatGarde,reglages,el}=window.PB;
+  const {pad,key,parse,addDays,diffDays,MONTHS,SHORT,WEEK,gLen,isExc,gardeMap,etatGarde,reglages,hh,quand,el}=window.PB;
   const API_URL=window.PLANNING_API_URL||"";
   const $=id=>document.getElementById(id);
   const KEY="planning-boheme-code";
   let code="", role=null, canWrite=false, parent=null, items=[], pending=0, timers=false;
   const now=new Date();
-  let view={y:now.getFullYear(),m:now.getMonth()}, sheetDay=null, editRule=null;
+  let view={y:now.getFullYear(),m:now.getMonth()}, sheetDay=null, gEdit=null, gKind="rep";
   const fmt=k=>{const d=parse(k);return d.getDate()+" "+SHORT[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"")};
   const fmtLong=k=>{const d=parse(k);return WEEK[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]};
+  const cap=s=>s.replace(/^./,c=>c.toUpperCase());
   const R=()=>reglages(items);
   const nom=w=>w==="maman"?R().nomMaman:R().nomPapa;
+  /* On parle d'elle par son prénom, jamais de « l'enfant ». */
+  const P=()=>R().enfant||"ta fille";
+  const deP=()=>{const n=R().enfant;return n?(/^[aeiouyhàâäéèêëîïôöùûü]/i.test(n)?"d'":"de ")+n:"de ta fille"};
   const sync=t=>{$("sync").textContent="☁️ "+t};
 
   /* ---------- Serveur ---------- */
@@ -325,7 +391,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,8vw,36px);l
     try{
       const j=await api("list");if(pending>0)return;
       role=j.role;canWrite=!!j.write;parent=j.parent||"maman";items=j.events||[];
-      $("gate").hidden=true;document.body.classList.toggle("ro",!canWrite);
+      $("gate").hidden=true;document.body.classList.toggle("ro",!canWrite);$("lnkBoheme").hidden=role!=="tout";
       sync("Partagé · synchronisé");render();startTimers();
     }catch(e){
       if(e.message==="code")askCode("Ce code n'est pas reconnu. Vérifie ton lien personnel.");
@@ -373,146 +439,212 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,8vw,36px);l
     setIf($("nom"),r.enfant);setIf($("rPapa"),r.nomPapa);setIf($("rMaman"),r.nomMaman);setIf($("echange"),r.echange);
     $("nom").readOnly=!canWrite;$("echange").readOnly=!canWrite;
     $("lgM").textContent="Chez "+r.nomMaman;$("lgP").textContent="Chez "+r.nomPapa;
-    [["fWho"],["xWho"]].forEach(([id])=>{const s=$(id),v=s.value;s.textContent="";[["maman",r.nomMaman],["papa",r.nomPapa]].forEach(([k,n])=>{const o=el("option",null,n);o.value=k;s.appendChild(o)});if(v)s.value=v});
+    $("hGarde").textContent="🏠 Planning "+deP();$("hCh").textContent="💶 Charges "+deP();$("hEv").textContent="📅 Événements "+deP();
+    const s=$("gWho"),v=s.value;s.textContent="";[["papa",r.nomPapa],["maman",r.nomMaman]].forEach(([k,n])=>{const o=el("option",null,n);o.value=k;s.appendChild(o)});if(v)s.value=v;
+    $("gWhoLab").textContent=cap(P())+" est chez";$("gALab").textContent="Elle arrive entre";$("gBLab").textContent="Elle repart entre";
     const seg=$("shSeg");seg.children[1].textContent="Chez "+r.nomPapa;seg.children[2].textContent="Chez "+r.nomMaman;
-    renderHero();renderCal();renderRules();renderExcs();charges.render();
+    renderHero();renderCal();renderRythme();renderEvs();charges.render();
     if(sheetDay)renderSheet();
   }
   function renderHero(){
     const st=etatGarde(items,new Date()), r=R(), pn=$("pNow"), px=$("pNext");
-    if(!st.who){pn.textContent="Garde pas encore renseignée";pn.className="pill now";px.hidden=true}
+    if(!st.who){pn.textContent="Le planning n'est pas encore rempli";pn.className="pill now";px.hidden=true}
     else{
-      pn.textContent="Aujourd'hui : chez "+nom(st.who);pn.className="pill now"+(st.who==="papa"?" pap":"");
+      pn.textContent=cap(P())+" est chez "+nom(st.who);pn.className="pill now"+(st.who==="papa"?" pap":"");
       px.hidden=false;
-      if(st.next){const d=parse(st.next.date);px.textContent="Prochain échange : "+WEEK3[d.getDay()]+" "+d.getDate()+" "+SHORT[d.getMonth()]+(st.next.time?" "+st.next.time:"")+" → "+nom(st.next.who)}
-      else px.textContent="Pas d'échange prévu dans les 2 mois";
+      if(st.next){const d=parse(st.next.date), q=quand(st.next.t1,st.next.t2);px.textContent=cap(WEEK[d.getDay()])+" "+d.getDate()+" "+MONTHS[d.getMonth()]+(q?", "+q:"")+" : elle va chez "+nom(st.next.who)}
+      else px.textContent="Pas de changement prévu dans les 2 mois";
     }
     $("pLieu").hidden=!r.echange;$("pLieu").textContent=r.echange?"Échange : "+r.echange:"";
+    const t=key(new Date()), ne=evOn(t,addDays(t,60))[0], pe=$("pEv");
+    pe.hidden=!ne;if(ne){const d=parse(ne.k), h=evHeure(ne.it);pe.textContent=(ne.k===t?"Aujourd'hui":cap(WEEK[d.getDay()])+" "+d.getDate()+" "+MONTHS[d.getMonth()])+(h?", "+h:"")+" : "+ne.it.text}
   }
+  const court=t=>t.t1&&t.t2&&t.t1!==t.t2?hh(t.t1)+"–"+hh(t.t2):hh(t.t1||t.t2);
   function renderCal(){
-    $("mTitle").textContent=MONTHS[view.m]+" "+view.y;
+    $("mTitle").textContent=cap(MONTHS[view.m])+" "+view.y;
     const first=new Date(view.y,view.m,1), offset=(first.getDay()+6)%7, days=new Date(view.y,view.m+1,0).getDate();
     const k1=key(first), kN=key(new Date(view.y,view.m,days)), gm=gardeMap(items,addDays(k1,-1),kN), todayK=key(new Date());
     const cal=$("cal");cal.textContent="";
+    const em={};evOn(k1,kN).forEach(o=>(em[o.k]=em[o.k]||[]).push(o.it));
     for(let i=0;i<offset;i++)cal.appendChild(el("span"));
     const col={papa:"var(--pap)",maman:"var(--mam)"};
     for(let d=1;d<=days;d++){
-      const k=view.y+"-"+pad(view.m+1)+"-"+pad(d), g=gm[k]||{}, main=g.pm||g.am;
-      const c=el("button","cell"+(k===todayK?" today":"")+(g.over?" exc":"")+(g.am&&g.pm&&g.am!==g.pm?" swap":""));c.type="button";
+      const k=view.y+"-"+pad(view.m+1)+"-"+pad(d), g=gm[k]||{}, main=g.pm||g.am, swap=g.am&&g.pm&&g.am!==g.pm, tr=g.trans||[];
+      const c=el("button","cell"+(k===todayK?" today":"")+(g.over?" exc":"")+(swap?" swap":""));c.type="button";
       if(g.am)c.style.setProperty("--a",col[g.am]);if(g.pm)c.style.setProperty("--b",col[g.pm]);
-      c.append(el("b",null,d),el("small",null,main?nom(main):""));
-      c.setAttribute("aria-label",fmtLong(k)+(main?", chez "+nom(main):"")+(g.over?", exception":""));
+      const hr=tr.length===1?court(tr[0]):tr.length>1?[court(tr[0]),court(tr[tr.length-1])].filter(Boolean).join(" → "):"";
+      const who=el("small","who");if(main){if(swap)who.appendChild(el("i","ar","→ "));who.appendChild(document.createTextNode(nom(main)))}
+      c.append(el("b",null,d),who,el("small","hr",hr));
+      const ev=em[k]||[];
+      if(ev.length){c.classList.add("has-ev");c.appendChild(el("small","ev",(ev[0].time?hh(ev[0].time)+" ":"")+ev[0].text+(ev.length>1?" (+"+(ev.length-1)+")":"")))}
+      c.setAttribute("aria-label",fmtLong(k)+(main?", chez "+nom(main):"")+(hr?", "+hr:"")+(g.over?", exception":"")+ev.map(x=>", "+x.text).join(""));
       c.addEventListener("click",()=>openSheet(k));cal.appendChild(c);
     }
   }
-  function regleTxt(it){
-    const d=parse(it.date), len=gLen(it), e=parse(addDays(it.date,len)), rep=it.repeat||"none";
-    const j1=WEEK[d.getDay()], j2=WEEK[e.getDay()];
-    let quand;
-    if(rep==="week")quand=len?"Chaque semaine, du "+j1+" au "+j2:"Tous les "+j1+"s";
-    else if(rep==="2week")quand=len?"Une semaine sur deux, du "+j1+" au "+j2:"Un "+j1+" sur deux";
-    else if(rep==="month")quand=len?"Chaque mois, du "+d.getDate()+" au "+e.getDate():"Chaque mois, le "+d.getDate();
-    else quand=len?"Du "+fmt(it.date)+" au "+fmt(addDays(it.date,len)):"Le "+fmt(it.date);
-    let h="";
-    if(len===0){if(it.t1||it.r1)h=" de "+(it.t1||"…")+" à "+(it.r1||"…")}
-    else h=(it.t1?" à partir de "+span(it.t1,it.t2):"")+(it.r1?", retour "+span(it.r1,it.r2):"");
-    const today=key(new Date()), nx=rep==="none"?null:window.PB.occurrences(it,today,addDays(today,120))[0];
-    return{t:quand,s:"chez "+nom(it.who)+h+(nx&&len?" · prochaine fois le "+fmt(nx):"")+(it.until?" · jusqu'au "+fmt(it.until):"")};
+
+  /* ---------- Événements (atelier, rendez-vous, fête…) : visibles par les deux parents, et dans le Planning Bohème comme « RDV bébé » ---------- */
+  const REP={week:"chaque semaine","2week":"une semaine sur deux",month:"chaque mois"};
+  const evts=()=>items.filter(x=>x.type==="rdv"&&x.cat==="bebe"&&x.date&&x.text);
+  function evOn(fromK,toK){const out=[];evts().forEach(it=>window.PB.occurrences(it,fromK,toK).forEach(k=>out.push({k,it})));return out.sort((a,b)=>a.k.localeCompare(b.k)||(a.it.time||"").localeCompare(b.it.time||""))}
+  const evHeure=it=>it.time?(it.end&&it.end>it.time?"de "+hh(it.time)+" à "+hh(it.end):"à "+hh(it.time)):"";
+  function evLigne(it,k,court){
+    const li=el("li","rule e"), d=el("div"), h=evHeure(it), rep=REP[it.repeat];
+    const bits=[court?h:cap(fmtLong(k))+(h?", "+h:""),it.place,rep?rep+(it.until?" jusqu'au "+fmt(it.until):""):"",it.note].filter(Boolean);
+    d.append(el("b",null,it.text),el("small",null,bits.join(" · ")));li.appendChild(d);
+    if(canWrite){const a=el("div","acts");const e=el("button","txt","modifier");e.type="button";e.addEventListener("click",()=>openEv(it));
+      const s=el("button","txt","supprimer");s.type="button";
+      s.addEventListener("click",()=>{if(s.dataset.sur)remove(it.id);else{s.dataset.sur="1";s.textContent=rep?"Toutes les dates ?":"Confirmer ?";setTimeout(()=>{delete s.dataset.sur;s.textContent="supprimer"},3000)}});
+      a.append(e,s);li.appendChild(a)}
+    return li;
   }
-  function twoStep(btn,label,fn){btn.addEventListener("click",()=>{if(btn.dataset.sur)fn();else{btn.dataset.sur="1";btn.textContent="Confirmer ?";setTimeout(()=>{delete btn.dataset.sur;btn.textContent=label},3000)}})}
-  function renderRules(){
-    const ul=$("rules");ul.textContent="";
-    const today=key(new Date());
-    const rules=items.filter(x=>x.type==="garde"&&x.date&&!isExc(x)&&!((x.repeat||"none")==="none"&&addDays(x.date,gLen(x))<today)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-    rules.forEach(it=>{
-      const t=regleTxt(it), li=el("li","rule");li.style.setProperty("--c",it.who==="maman"?"var(--mam)":"var(--pap)");
-      const d=el("div");d.append(el("b",null,t.t),el("small",null,t.s));li.appendChild(d);
-      if(canWrite){const a=el("div","acts");const e=el("button","txt","modifier");e.type="button";e.addEventListener("click",()=>openRule(it));
-        const x=el("button","txt","supprimer");x.type="button";twoStep(x,"supprimer",()=>remove(it.id));a.append(e,x);li.appendChild(a)}
-      ul.appendChild(li);
-    });
-    const any=items.some(x=>x.type==="garde");
-    $("rest").textContent=any?"Le reste du temps : chez "+R().nomMaman+".":"Aucune règle pour l'instant. Ajoute la première pour remplir le calendrier.";
+  function renderEvs(){
+    const t=key(new Date()), ul=$("evs");ul.textContent="";
+    const list=evts().map(it=>({it,k:window.PB.occurrences(it,t,addDays(t,400))[0]})).filter(o=>o.k).sort((a,b)=>a.k.localeCompare(b.k)||(a.it.time||"").localeCompare(b.it.time||""));
+    if(!list.length){ul.appendChild(el("li","muted","Rien de prévu pour l'instant : atelier, rendez-vous, anniversaire…"));return}
+    list.forEach(o=>ul.appendChild(evLigne(o.it,o.k,false)));
   }
-  function openRule(it){
-    editRule=it?it.id:null;const f=$("ruleForm");f.hidden=false;$("ruleNew").hidden=true;$("fErr").hidden=true;
-    const t=key(new Date());
-    $("fWho").value=it?it.who:"papa";$("fD1").value=it?it.date:t;$("fD2").value=it?(it.endDate||it.date):t;
-    $("fT1").value=it?it.t1||"":"";$("fT2").value=it?it.r1||"":"";$("fRep").value=it?(it.repeat||"none"):"week";$("fUntil").value=it?it.until||"":"";
-    $("fSave").textContent=it?"Enregistrer la règle":"Ajouter la règle";f.scrollIntoView({block:"nearest"});$("fWho").focus();
+  let evEdit=null;
+  function openEv(it,jour){
+    evEdit=it?it.id:null;closeSheet();$("evSheet").hidden=false;$("scrim").hidden=false;$("eErr").hidden=true;
+    $("evTitle").textContent=it?"Modifier l'événement":"Nouvel événement "+deP();
+    $("eText").value=it?it.text:"";$("eDate").value=it?it.date:(jour||key(new Date()));$("eT1").value=it?it.time||"":"";$("eT2").value=it?it.end||"":"";
+    $("ePlace").value=it?it.place||"":"";$("eNote").value=it?it.note||"":"";$("eRep").value=it&&REP[it.repeat]?it.repeat:"none";$("eUntil").value=it?it.until||"":"";
+    $("eUntilLab").hidden=$("eRep").value==="none";$("eSave").textContent=it?"Enregistrer":"Ajouter";$("eText").focus();
   }
-  function closeRule(){editRule=null;$("ruleForm").hidden=true;$("ruleNew").hidden=false}
-  $("ruleNew").addEventListener("click",()=>openRule(null));$("fCancel").addEventListener("click",closeRule);
-  $("ruleForm").addEventListener("submit",async e=>{
-    e.preventDefault();const err=$("fErr");err.hidden=true;
-    const d1=$("fD1").value,d2=$("fD2").value,t1=$("fT1").value,t2=$("fT2").value,rep=$("fRep").value;
-    const bad=m=>{err.textContent=m;err.hidden=false};
-    if(!d1||!d2)return bad("Indique les deux dates.");
-    if(d2<d1)return bad("La date de fin doit être après la date de début.");
-    if(d1===d2&&t1&&t2&&t2<=t1)return bad("Le même jour, l'heure de fin doit être après l'heure de début.");
-    const step={week:7,"2week":14,month:28}[rep];
-    if(step&&diffDays(d1,d2)>=step)return bad("La période est plus longue que sa répétition. Raccourcis-la ou espace la répétition.");
-    const who=$("fWho").value, data={type:"garde",who,date:d1,endDate:d2,t1,r1:t2,repeat:rep,until:rep==="none"?"":$("fUntil").value||"",text:"Chez "+who};
-    const id=editRule;closeRule();
-    if(id)await patch(id,data);else await create(Object.assign({t2:"",r2:""},data));
-  });
-  function renderExcs(){
-    const ul=$("excs");ul.textContent="";
-    const lim=addDays(key(new Date()),-31);
-    const ex=items.filter(x=>x.type==="garde"&&isExc(x)&&(x.jour?x.date:(x.endDate||x.date))>=lim).sort((a,b)=>a.date.localeCompare(b.date));
-    if(!ex.length){ul.appendChild(el("li","muted","Aucune exception : le rythme habituel s'applique."));return}
-    ex.forEach(it=>{
-      const end=it.jour?it.date:(it.endDate||it.date), li=el("li","rule");li.style.setProperty("--c",it.who==="maman"?"var(--mam)":"var(--pap)");
-      const d=el("div");d.append(el("b",null,end===it.date?"Le "+fmt(it.date):"Du "+fmt(it.date)+" au "+fmt(end)),el("small",null,"chez "+nom(it.who)+(it.note?" · "+it.note:"")));li.appendChild(d);
-      if(canWrite){const a=el("div","acts");const x=el("button","txt","supprimer");x.type="button";twoStep(x,"supprimer",()=>remove(it.id));a.appendChild(x);li.appendChild(a)}
-      ul.appendChild(li);
-    });
-  }
-  $("excForm").addEventListener("submit",async e=>{
-    e.preventDefault();const err=$("xErr");err.hidden=true;
-    const d1=$("xD1").value,d2=$("xD2").value;
-    if(!d1||!d2){err.textContent="Indique les deux dates.";err.hidden=false;return}
-    if(d2<d1){err.textContent="La date de fin doit être après la date de début.";err.hidden=false;return}
-    const who=$("xWho").value,note=$("xNote").value.trim();$("xNote").value="";
-    await create({type:"garde",exc:true,who,date:d1,endDate:d2,repeat:"none",note,text:"Chez "+who});
+  function closeEv(){evEdit=null;$("evSheet").hidden=true;if(!sheetDay)$("scrim").hidden=true}
+  $("evNew").addEventListener("click",()=>openEv(null));$("eCancel").addEventListener("click",closeEv);
+  $("eRep").addEventListener("change",()=>{$("eUntilLab").hidden=$("eRep").value==="none"});
+  $("evForm").addEventListener("submit",async e=>{
+    e.preventDefault();const err=$("eErr");err.hidden=true;const bad=m=>{err.textContent=m;err.hidden=false};
+    const text=$("eText").value.trim(), date=$("eDate").value, t1=$("eT1").value, t2=$("eT2").value, rep=$("eRep").value;
+    if(!text)return bad("Indique de quoi il s'agit.");
+    if(!date)return bad("Indique le jour.");
+    if(t2&&!t1)return bad("Indique l'heure de début.");
+    if(t2&&t2<=t1)return bad("L'heure de fin doit être après l'heure de début.");
+    const data={type:"rdv",cat:"bebe",text,date,time:t1,end:t2,place:$("ePlace").value.trim(),note:$("eNote").value.trim(),repeat:rep,until:rep==="none"?"":$("eUntil").value||""};
+    const id=evEdit;closeEv();
+    if(id)await patch(id,data);else await create(data);
   });
 
-  /* ---------- Feuille du jour ---------- */
+  /* ---------- Rythme de garde : ce qui se répète et les exceptions, dans le même bloc ---------- */
+  const finDe=it=>it.jour?it.date:(it.endDate||it.date);
+  const estRep=it=>!isExc(it)&&(it.repeat||"none")!=="none";
+  function texte(it){
+    const rep=estRep(it)?it.repeat:"none", len=diffDays(it.date,finDe(it)), d=parse(it.date), e=parse(finDe(it)), j1=WEEK[d.getDay()], j2=WEEK[e.getDay()];
+    let t;
+    if(rep==="week")t=len?"Chaque semaine, du "+j1+" au "+j2:"Tous les "+j1+"s";
+    else if(rep==="2week")t=len?"Une semaine sur deux, du "+j1+" au "+j2:"Un "+j1+" sur deux";
+    else if(rep==="month")t=len?"Chaque mois, du "+d.getDate()+" au "+e.getDate():"Chaque mois, le "+d.getDate();
+    else t=len?"Du "+fmt(it.date)+" au "+fmt(finDe(it)):"Le "+fmt(it.date);
+    const a=it.jour?"":quand(it.t1,it.t2), b=it.jour?"":quand(it.r1,it.r2);
+    let s=cap(P())+" est chez "+nom(it.who);
+    if(len===0&&it.t1&&it.r1&&!it.t2&&!it.r2&&!it.jour)s+=" de "+hh(it.t1)+" à "+hh(it.r1);
+    else{const p=[];if(a)p.push("arrive "+a);if(b)p.push("repart "+b);if(p.length)s+=". Elle "+p.join(" et ")}
+    const plus=[], today=key(new Date());
+    if(rep!=="none"&&len){const nx=window.PB.occurrences(it,today,addDays(today,120))[0];if(nx)plus.push("prochaine fois le "+fmt(nx))}
+    if(rep!=="none"&&it.until)plus.push("jusqu'au "+fmt(it.until));
+    if(it.note)plus.push(it.note);
+    return{t,s:s+(plus.length?" · "+plus.join(" · "):"")};
+  }
+  function twoStep(btn,label,fn){btn.addEventListener("click",()=>{if(btn.dataset.sur)fn();else{btn.dataset.sur="1";btn.textContent="Confirmer ?";setTimeout(()=>{delete btn.dataset.sur;btn.textContent=label},3000)}})}
+  function ligne(it,x){
+    const t=texte(it), li=el("li","rule"+(x?" x":""));li.style.setProperty("--c",it.who==="maman"?"var(--mam)":"var(--pap)");
+    const d=el("div");d.append(el("b",null,t.t),el("small",null,t.s));li.appendChild(d);
+    if(canWrite){const a=el("div","acts");const e=el("button","txt","modifier");e.type="button";e.addEventListener("click",()=>openG(it));
+      const s=el("button","txt","supprimer");s.type="button";twoStep(s,"supprimer",()=>remove(it.id));a.append(e,s);li.appendChild(a)}
+    return li;
+  }
+  function renderRythme(){
+    const today=key(new Date()), g=items.filter(x=>x.type==="garde"&&x.date);
+    const reps=g.filter(x=>estRep(x)&&!(x.until&&x.until<today)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+    const excs=g.filter(x=>!estRep(x)&&finDe(x)>=addDays(today,-31)).sort((a,b)=>a.date.localeCompare(b.date));
+    const u1=$("rules"),u2=$("excs");u1.textContent="";u2.textContent="";
+    if(reps.length)reps.forEach(it=>u1.appendChild(ligne(it,false)));else u1.appendChild(el("li","muted","Rien pour l'instant."));
+    if(excs.length)excs.forEach(it=>u2.appendChild(ligne(it,true)));else u2.appendChild(el("li","muted","Aucune exception à venir."));
+    $("rest").textContent=g.length?"Sans indication contraire, "+P()+" est chez "+R().nomMaman+".":"Commence par ajouter ce qui se répète chaque semaine : le planning se remplit tout seul.";
+  }
+  function setKind(k){
+    gKind=k;[...$("gKind").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===k)));
+    $("gRepRow").hidden=k!=="rep";$("gNoteRow").hidden=k!=="exc";
+    $("gD1Lab").textContent=k==="rep"?"La première fois, du":"Du";
+    $("gHint").textContent=k==="rep"?"Indique les dates de la première fois : la suite se cale dessus.":"Vacances, fête, jour à part : une exception passe avant ce qui se répète. Sans heures, ce sont des journées entières.";
+  }
+  function openG(it){
+    gEdit=it?it.id:null;$("gForm").hidden=false;$("gNew").hidden=true;$("gErr").hidden=true;
+    const t=key(new Date());
+    setKind(it?(estRep(it)?"rep":"exc"):"rep");
+    $("gWho").value=it?it.who:"papa";$("gD1").value=it?it.date:t;$("gD2").value=it?finDe(it):t;
+    const h=it&&!it.jour?it:{};
+    $("gA1").value=h.t1||"";$("gA2").value=h.t2||"";$("gB1").value=h.r1||"";$("gB2").value=h.r2||"";
+    $("gRep").value=it&&estRep(it)?it.repeat:"week";$("gUntil").value=it?it.until||"":"";$("gNote").value=it?it.note||"":"";
+    $("gSave").textContent=it?"Enregistrer":"Ajouter";$("gForm").scrollIntoView({block:"nearest"});
+  }
+  function closeG(){gEdit=null;$("gForm").hidden=true;$("gNew").hidden=false}
+  $("gNew").addEventListener("click",()=>openG(null));$("gCancel").addEventListener("click",closeG);
+  $("gKind").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setKind(b.dataset.k)});
+  $("gD1").addEventListener("change",()=>{if($("gD2").value<$("gD1").value)$("gD2").value=$("gD1").value});
+  $("gForm").addEventListener("submit",async e=>{
+    e.preventDefault();const err=$("gErr");err.hidden=true;
+    const bad=m=>{err.textContent=m;err.hidden=false};
+    const d1=$("gD1").value,d2=$("gD2").value;
+    let a1=$("gA1").value,a2=$("gA2").value,b1=$("gB1").value,b2=$("gB2").value;
+    if(!a1&&a2){a1=a2;a2=""}if(!b1&&b2){b1=b2;b2=""}
+    if(a1===a2)a2="";if(b1===b2)b2="";
+    if(!d1||!d2)return bad("Indique les deux dates.");
+    if(d2<d1)return bad("La date de fin doit être après la date de début.");
+    if(a2&&a2<a1)return bad("Pour l'arrivée, la deuxième heure doit être après la première.");
+    if(b2&&b2<b1)return bad("Pour le départ, la deuxième heure doit être après la première.");
+    if(d1===d2&&a1&&b1&&b1<=(a2||a1))return bad("Le même jour, le départ doit être après l'arrivée.");
+    const who=$("gWho").value, base={type:"garde",who,date:d1,endDate:d2,t1:a1,t2:a2,r1:b1,r2:b2,jour:false,text:"Chez "+who};
+    let data;
+    if(gKind==="rep"){
+      const rep=$("gRep").value, step={week:7,"2week":14,month:28}[rep];
+      if(diffDays(d1,d2)>=step)return bad("La période est plus longue que sa répétition. Raccourcis-la ou espace la répétition.");
+      data=Object.assign(base,{exc:false,repeat:rep,until:$("gUntil").value||"",note:""});
+    }else data=Object.assign(base,{exc:true,repeat:"none",until:"",note:$("gNote").value.trim()});
+    const id=gEdit;closeG();
+    if(id)await patch(id,data);else await create(data);
+  });
+
+  /* ---------- Le jour choisi ---------- */
   function openSheet(k){sheetDay=k;$("sheet").hidden=false;$("scrim").hidden=false;renderSheet();$("shClose").focus()}
   function closeSheet(){sheetDay=null;$("sheet").hidden=true;$("scrim").hidden=true}
+  const jourModifie=k=>items.find(x=>x.type==="garde"&&isExc(x)&&x.date===k&&finDe(x)===k&&(x.jour||(!x.t1&&!x.r1)));
   function renderSheet(){
     const k=sheetDay, g=gardeMap(items,addDays(k,-1),k)[k]||{}, main=g.pm||g.am;
-    $("shTitle").textContent=fmtLong(k).replace(/^./,c=>c.toUpperCase());
-    $("shState").textContent=!main?"Garde pas encore renseignée pour ce jour.":g.am&&g.pm&&g.am!==g.pm?"Jour d'échange : chez "+nom(g.am)+", puis chez "+nom(g.pm)+".":"Chez "+nom(main)+(g.over?" (exception"+(g.over.note?" : "+g.over.note:"")+")":"")+".";
+    $("shTitle").textContent=cap(fmtLong(k));
+    $("shState").textContent=!main?"Le planning n'est pas rempli pour ce jour.":g.am&&g.pm&&g.am!==g.pm?cap(P())+" est chez "+nom(g.am)+", puis chez "+nom(g.pm)+".":cap(P())+" est chez "+nom(main)+(g.over?" (exception"+(g.over.note?" : "+g.over.note:"")+")":"")+".";
     const ul=$("shTrans");ul.textContent="";
     (g.trans||[]).forEach(t=>{const li=el("li","rule");li.style.setProperty("--c",t.who==="maman"?"var(--mam)":"var(--pap)");const d=el("div");
-      d.append(el("b",null,"Passage chez "+nom(t.who)),el("small",null,t.time?(t.time.includes("–")?"entre "+t.time.replace("–"," et "):"à "+t.time):"en début de journée"));li.appendChild(d);ul.appendChild(li)});
-    const ov=items.find(x=>x.type==="garde"&&x.jour&&x.date===k), cur=ov?ov.who:"auto";
+      d.append(el("b",null,cap(P())+" va chez "+nom(t.who)),el("small",null,quand(t.t1,t.t2)||(t.min===0?"en début de journée":"vers "+hh(pad(Math.floor(t.min/60))+":"+pad(t.min%60)))));li.appendChild(d);ul.appendChild(li)});
+    const ue=$("shEvs");ue.textContent="";evOn(k,k).forEach(o=>ue.appendChild(evLigne(o.it,k,true)));
+    const ov=jourModifie(k), cur=ov?ov.who:"auto";
     [...$("shSeg").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.g===cur)));
   }
   $("shSeg").addEventListener("click",async e=>{
     const b=e.target.closest("button");if(!b||!sheetDay||!canWrite)return;
-    const v=b.dataset.g, k=sheetDay, ex=items.find(x=>x.type==="garde"&&x.jour&&x.date===k);
+    const v=b.dataset.g, k=sheetDay, ex=jourModifie(k);
     if(v==="auto"){if(ex)await remove(ex.id)}
     else if(ex){if(ex.who!==v)await patch(ex.id,{who:v,text:"Chez "+v})}
     else await create({type:"garde",jour:true,who:v,date:k,endDate:k,repeat:"none",text:"Chez "+v});
   });
-  $("shClose").addEventListener("click",closeSheet);$("scrim").addEventListener("click",closeSheet);
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetDay)closeSheet()});
+  $("shEvNew").addEventListener("click",()=>{const k=sheetDay;openEv(null,k)});
+  $("shClose").addEventListener("click",closeSheet);$("scrim").addEventListener("click",()=>{if(!$("evSheet").hidden)closeEv();closeSheet()});
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("evSheet").hidden)closeEv();else if(sheetDay)closeSheet()});
 
   /* ---------- En-tête, réglages ---------- */
   $("mPrev").addEventListener("click",()=>{view.m--;if(view.m<0){view.m=11;view.y--}renderCal()});
   $("mNext").addEventListener("click",()=>{view.m++;if(view.m>11){view.m=0;view.y++}renderCal()});
+  $("mToday").addEventListener("click",()=>{const d=new Date();view={y:d.getFullYear(),m:d.getMonth()};renderCal()});
   $("btnRegl").addEventListener("click",()=>{const r=$("regl");r.hidden=!r.hidden;$("btnRegl").setAttribute("aria-expanded",String(!r.hidden))});
   const deb={};
   function onType(id,field){$(id).addEventListener("input",()=>{clearTimeout(deb[id]);deb[id]=setTimeout(()=>{if(canWrite)saveSettings({[field]:$(id).value.trim()})},700)})}
   onType("nom","enfant");onType("rPapa","nomPapa");onType("rMaman","nomMaman");onType("echange","echange");
   $("btnExport").addEventListener("click",()=>{
     const blob=new Blob([window.PB.chargesCsv(items)],{type:"text/csv;charset=utf-8"}), a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);a.download="charges-enfant-"+key(new Date())+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    a.href=URL.createObjectURL(blob);a.download="charges-"+key(new Date())+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   });
-  const t0=key(new Date());$("xD1").value=t0;$("xD2").value=t0;
-  render();init();
+  setKind("rep");render();init();
 })();
 </script>
 </body>
